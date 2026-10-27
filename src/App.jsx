@@ -4,6 +4,9 @@ import Layout, { StatusBar, Toast } from './components/Layout.jsx'
 import Welcome from './screens/Welcome.jsx'
 import Setup from './screens/Setup.jsx'
 import Scan from './screens/Scan.jsx'
+import Home from './screens/Home.jsx'
+import Exposures from './screens/Exposures.jsx'
+import ExposureDetail from './screens/ExposureDetail.jsx'
 
 // Screens before the first scan have no tab bar
 function FlowLayout() {
@@ -37,7 +40,9 @@ export default function App() {
               <Route path="/scan" element={<Scan />} />
             </Route>
             <Route element={<Layout />}>
-              <Route path="/home" element={<div />} />
+              <Route path="/home" element={<Home />} />
+              <Route path="/exposures" element={<Exposures />} />
+              <Route path="/exposures/:id" element={<ExposureDetail />} />
             </Route>
             <Route path="*" element={<StartRedirect />} />
           </Routes>
