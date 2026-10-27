@@ -2,6 +2,10 @@
 
 ![Exposed](docs/banner.png)
 
+### 🔗 [Try the live demo](https://exposed-app.vercel.app)
+
+Works in any browser, no installation needed. On a phone it opens full screen like a native app.
+
 **See yourself the way an attacker does.**
 
 Exposed is a mobile app that scans the public information about you, predicts how likely you are to fall for a phishing message written specifically for you, and gives you a ranked plan to reduce that risk.
@@ -132,7 +136,7 @@ src/
 
 ## Installation
 
-Requirements: Node.js 18 or newer.
+The quickest way to see the app is the [live demo](https://exposed-app.vercel.app). To run it locally you need Node.js 18 or newer.
 
 ```bash
 npm install
