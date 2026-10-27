@@ -1,3 +1,48 @@
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { AppStateProvider, useAppState } from './state/AppState.jsx'
+import Layout, { StatusBar, Toast } from './components/Layout.jsx'
+import Welcome from './screens/Welcome.jsx'
+import Setup from './screens/Setup.jsx'
+import Scan from './screens/Scan.jsx'
+
+// Screens before the first scan have no tab bar
+function FlowLayout() {
+  return (
+    <>
+      <StatusBar />
+      <main className="content">
+        <Outlet />
+      </main>
+      <Toast />
+    </>
+  )
+}
+
+function StartRedirect() {
+  const { onboarded, scanned } = useAppState()
+  if (!onboarded) return <Navigate to="/welcome" replace />
+  if (!scanned) return <Navigate to="/setup" replace />
+  return <Navigate to="/home" replace />
+}
+
 export default function App() {
-  return <div className="device"><div className="screen">Exposed</div></div>
+  return (
+    <AppStateProvider>
+      <div className="device">
+        <div className="screen">
+          <Routes>
+            <Route element={<FlowLayout />}>
+              <Route path="/welcome" element={<Welcome />} />
+              <Route path="/setup" element={<Setup />} />
+              <Route path="/scan" element={<Scan />} />
+            </Route>
+            <Route element={<Layout />}>
+              <Route path="/home" element={<div />} />
+            </Route>
+            <Route path="*" element={<StartRedirect />} />
+          </Routes>
+        </div>
+      </div>
+    </AppStateProvider>
+  )
 }

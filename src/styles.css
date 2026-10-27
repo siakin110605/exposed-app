@@ -544,6 +544,10 @@ p {
   }
 }
 
+.spin {
+  animation: sweep 1s linear infinite;
+}
+
 @keyframes pop {
   from {
     transform: scale(0);
