@@ -1,10 +1,47 @@
 # Exposed
 
+![Exposed](docs/banner.png)
+
 **See yourself the way an attacker does.**
 
 Exposed is a mobile app that scans the public information about you, predicts how likely you are to fall for a phishing message written specifically for you, and gives you a ranked plan to reduce that risk.
 
 > This repository contains the **interactive mockup** of the app. All screens and interactions work, but scan results, predictions and recommendations use simulated data.
+
+## Author and Motivation
+
+**Anastasia Kynigopoulou**, undergraduate student at the Department of Informatics, Athens University of Economics and Business (AUEB), Cybersecurity track.
+
+Studying cybersecurity, I kept seeing the same pattern in real incidents: the attack rarely starts with a clever exploit. It starts with a convincing message, and that message is built from information the victim made public without realising it. A job title on LinkedIn, a manager's name in a post, a phone number on an old forum. Each detail is harmless on its own, but together they are exactly what an attacker needs.
+
+Security tools usually protect people after the phishing email arrives. I wanted an app that works one step earlier, that shows ordinary users their exposure the way an attacker would see it, and helps them close the gaps before anyone uses them. This is an app I would personally download, and one I would recommend to friends and family who are not in the field.
+
+## Assignment Requirements
+
+| Requirement | How Exposed meets it |
+|---|---|
+| Novel mobile app idea | No existing consumer app combines a personal exposure scan, a predicted phishing risk and a simulated attack built from the user's own data |
+| Recommender system | **Fix plan**: personalised ranking of fixes, an explanation for every recommendation, and 👍 / 👎 feedback that changes the plan |
+| Predictive model | **Phishability Score**, predicted click probability with margin of error, and a 3 month exposure forecast |
+| Interactive mockup | 10 connected screens. Every button works, and actions update the score, the prediction and the attack email live |
+| Intuitive for a new user | Onboarding slides, a pre-filled demo profile, info sheets that explain the score, and a "How it works" screen |
+| Code in a GitHub repository | This repository |
+
+## User Flow
+
+```mermaid
+flowchart LR
+    A[Welcome slides<br/>+ consent] --> B[Enter details]
+    B --> C[Scan]
+    C --> D[Home<br/>score and prediction]
+    D --> E[Exposures]
+    E --> F[Exposure detail]
+    D --> G[Simulated attack]
+    G -->|tap highlighted detail| F
+    D --> H[Fix plan]
+    H -->|mark as done| D
+    F -->|I fixed this| D
+```
 
 ## Overview
 
