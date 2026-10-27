@@ -62,7 +62,7 @@ export const findings = [
     howUsed:
       'With your name and employer, an attacker can guess your work email and target you directly, skipping your personal inbox filters.',
     fixSteps: [
-      'You cannot change the format, but you can tell your IT team',
+      'Ask your IT team to turn on external sender warnings',
       'Treat any unexpected internal email with links as suspicious',
     ],
     effort: 2,
