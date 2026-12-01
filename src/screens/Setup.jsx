@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Lock } from 'lucide-react'
+import { Info, Lock } from 'lucide-react'
 import { useAppState } from '../state/AppState.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
 const fields = [
-  { key: 'name', label: 'Full name', placeholder: 'e.g. Eleni Markou' },
+  { key: 'name', label: 'Full name', placeholder: 'e.g. Daphne Kalogirou' },
   { key: 'email', label: 'Personal email', placeholder: 'you@example.com' },
   { key: 'instagram', label: 'Instagram (optional)', placeholder: '@username' },
   { key: 'linkedin', label: 'LinkedIn (optional)', placeholder: 'linkedin.com/in/...' },
@@ -27,6 +27,13 @@ export default function Setup() {
   return (
     <>
       <PageHeader title="What should we check?" subtitle="The more you add, the more accurate your score." />
+
+      <div className="card row" style={{ marginTop: 16 }}>
+        <Info size={18} color="var(--accent)" />
+        <span className="small muted">
+          The form is pre-filled with a fictional demo person. Any similarity to a real person is a coincidence.
+        </span>
+      </div>
 
       <div style={{ marginTop: 20 }}>
         {fields.map((f) => (

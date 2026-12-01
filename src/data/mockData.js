@@ -1,11 +1,13 @@
 // Demo data for the mockup. In the real app this comes from the scan backend.
+// The demo person, company and domains are fictional. Domains use the reserved
+// .example TLD so they can never point to a real person or organisation.
 
 export const demoProfile = {
-  name: 'Eleni Markou',
-  email: 'eleni.markou@mailbox.gr',
-  instagram: '@eleni.mrk',
-  linkedin: 'linkedin.com/in/elenimarkou',
-  github: 'github.com/emarkou',
+  name: 'Daphne Kalogirou',
+  email: 'daphne.kalogirou@example.com',
+  instagram: '@daphne.k.demo',
+  linkedin: 'linkedin.com/in/daphne-kalogirou-demo',
+  github: 'github.com/daphne-kalogirou-demo',
 }
 
 export const sources = [
@@ -25,7 +27,7 @@ export const findings = [
     category: 'Credentials',
     severity: 'high',
     weight: 14,
-    found: 'eleni.markou@mailbox.gr in PhotoShare (2021), ShopZone (2023), StudyHub (2024)',
+    found: 'daphne.kalogirou@example.com in PhotoShare (2021), ShopZone (2023), StudyHub (2024)',
     howUsed:
       'Attackers buy breach lists to confirm your email is real and active. Old leaked passwords are tried on your other accounts (credential stuffing).',
     fixSteps: [
@@ -42,7 +44,7 @@ export const findings = [
     category: 'Work',
     severity: 'high',
     weight: 12,
-    found: 'Data Analyst Intern at Northwind Consulting (LinkedIn headline and Instagram bio)',
+    found: 'Data Analyst Intern at Quillmoor Consulting (LinkedIn headline and Instagram bio)',
     howUsed:
       'Knowing where you work lets an attacker pretend to be HR, IT support or your manager. Fake HR emails are one of the most clicked phishing themes.',
     fixSteps: [
@@ -58,7 +60,7 @@ export const findings = [
     category: 'Work',
     severity: 'high',
     weight: 10,
-    found: 'Northwind uses firstname.lastname@northwind.gr (seen in 14 public emails)',
+    found: 'Quillmoor uses firstname.lastname@quillmoor.example (seen in 14 public emails)',
     howUsed:
       'With your name and employer, an attacker can guess your work email and target you directly, skipping your personal inbox filters.',
     fixSteps: [
@@ -138,7 +140,7 @@ export const findings = [
     category: 'Contact',
     severity: 'low',
     weight: 3,
-    found: 'eleni.markou@mailbox.gr in commit metadata of 2 public repos',
+    found: 'daphne.kalogirou@example.com in commit metadata of 2 public repos',
     howUsed:
       'Commit emails are easy to scrape. They link your developer identity to your personal inbox.',
     fixSteps: [
@@ -162,13 +164,13 @@ export const peerAverage = 49
 
 // The simulated attack. Each highlighted part points to the finding it relies on.
 export const attackEmail = {
-  fromName: 'Northwind HR Team',
-  fromAddress: 'hr@northwind-portal.co',
-  subject: 'Eleni, your internship contract renewal needs a signature',
+  fromName: 'Quillmoor HR Team',
+  fromAddress: 'hr@quillmoor-portal.example',
+  subject: 'Daphne, your internship contract renewal needs a signature',
   paragraphs: [
     [
       { text: 'Hi ' },
-      { text: 'Eleni', finding: 'breach-email' },
+      { text: 'Daphne', finding: 'breach-email' },
       { text: ',' },
     ],
     [
@@ -190,13 +192,13 @@ export const attackEmail = {
     ],
   ],
   link: 'Review and sign contract',
-  signoff: 'Kind regards,\nHuman Resources, Northwind Consulting',
+  signoff: 'Kind regards,\nHuman Resources, Quillmoor Consulting',
 }
 
 export const redFlags = [
   {
     title: 'Lookalike sender domain',
-    detail: 'northwind-portal.co is not northwind.gr. Always check the part after the @.',
+    detail: 'quillmoor-portal.example is not quillmoor.example. Always check the part after the @.',
   },
   {
     title: 'Artificial deadline',

@@ -154,7 +154,7 @@ npm run build
 ## How to Use the Demo
 
 1. Go through the three welcome slides and accept the consent note.
-2. The form is pre-filled with a demo profile (Eleni Markou). Press **Scan my exposure**.
+2. The form is pre-filled with a fictional demo profile (Daphne Kalogirou). Press **Scan my exposure**.
 3. On **Home**, look at the score, the predicted click chance and the forecast.
 4. Open **Attack** and tap the highlighted parts of the email to see where each detail came from.
 5. Open **Fix plan** and mark a few fixes as done. The score, the prediction and the attack email update immediately.

@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { attackEmail, demoProfile, findings } from '../data/mockData.js'
 import { clickProbability, phishabilityScore } from '../services/riskModel.js'
 
-const STORAGE_KEY = 'exposed-demo-state'
+const STORAGE_KEY = 'exposed-demo-state-v2'
+const OLD_STORAGE_KEYS = ['exposed-demo-state']
 
 const initialState = {
   onboarded: false,
@@ -21,6 +22,7 @@ const initialState = {
 
 function loadState() {
   try {
+    OLD_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key))
     const saved = localStorage.getItem(STORAGE_KEY)
     return saved ? { ...initialState, ...JSON.parse(saved) } : initialState
   } catch {
