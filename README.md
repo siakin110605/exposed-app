@@ -12,6 +12,13 @@ Exposed is a mobile app that scans the public information about you, predicts ho
 
 > This repository contains the **interactive mockup** of the app. All screens and interactions work, but scan results, predictions and recommendations use simulated data.
 
+## Versions
+
+| Version | What changed |
+|---|---|
+| **V2** (current) | Improvements from interviews with 5 reviewer teams: explanation of the click prediction, fixed category bars, a more realistic forecast with a likely range, recommendations for individuals, concrete fix steps, realistic data sources. Full details in the [V2 report](HW2_REPORT.md). |
+| V1 | First interactive mockup |
+
 ## Author and Motivation
 
 **Anastasia Kynigopoulou**, undergraduate student at the Department of Informatics, Athens University of Economics and Business (AUEB), Cybersecurity track.
@@ -53,7 +60,7 @@ Most phishing protection works after the attack arrives: spam filters, link scan
 
 Exposed moves the defence earlier. It answers three questions:
 
-1. **What can an attacker learn about me?** A scan of breach databases, social profiles, public code and the open web.
+1. **What can an attacker learn about me?** A scan of breach databases, public social profile data, public code and the open web, using official APIs and only accounts the user connects. No scraping.
 2. **How vulnerable does that make me?** A predictive model turns the findings into a **Phishability Score** (0 to 100) and a predicted click probability, and shows the actual phishing email an attacker could write using only that information.
 3. **What should I fix first?** A recommender ranks fixes by how much risk they remove per minute of effort, and adapts to user feedback.
 
@@ -66,8 +73,8 @@ Tools like Have I Been Pwned only report breaches, and OSINT tools are built for
 | Onboarding | Three short slides explain the app, plus a consent step: users may only scan themselves |
 | Exposure scan | Animated scan across 5 public source types |
 | Phishability Score | Gauge from 0 to 100 with risk level and comparison to peers |
-| Click prediction | Predicted probability of clicking a targeted email, with a margin of error |
-| Exposure forecast | Score history and a predicted trend for the next 3 months if nothing changes |
+| Click prediction | Predicted probability of clicking a targeted email, with a margin of error and an explanation of how it relates to the score |
+| Exposure forecast | Score history and a predicted trend for the next 3 months if nothing changes, with a likely range |
 | Exposures list | Every finding with source, severity and score impact, filterable |
 | Simulated attack | A phishing email built from the user's own data. Each highlighted detail links to the exposure it came from and is crossed out once fixed |
 | Red flags | Teaches how to recognise this kind of email |
@@ -84,7 +91,7 @@ In the mockup these are replaced by `src/services/riskModel.js`, which has the s
 
 - `phishabilityScore()`: weighted sum of open exposures
 - `clickProbability()`: logistic curve over the score
-- `forecast()`: projected score for the next months
+- `forecast()`: projected score for the next months, with a likely range
 
 **Recommender.** Fixes are ranked by `impact / sqrt(effort)`. Exposures that are used in the user's simulated attack get a boost, since fixing them breaks a real attack path. Each recommendation comes with a generated explanation, and negative feedback removes it from the plan.
 

@@ -11,6 +11,7 @@ const categories = ['Credentials', 'Work', 'Contact', 'Location', 'Personal']
 export default function Home() {
   const { profile, score, probability, fixedIds } = useAppState()
   const [infoOpen, setInfoOpen] = useState(false)
+  const [clickInfoOpen, setClickInfoOpen] = useState(false)
   const [alertOpen, setAlertOpen] = useState(false)
 
   const openFindings = findings.filter((f) => !fixedIds.includes(f.id))
@@ -18,7 +19,8 @@ export default function Home() {
   const projectedScore = phishabilityScore(findings, [...fixedIds, ...topThree.map((f) => f.id)])
   const history = [...scoreHistory.slice(0, -1), { label: 'Oct', score }]
   const categoryTotal = (c, list) => list.filter((f) => f.category === c).reduce((s, f) => s + f.weight, 0)
-  const maxCategory = Math.max(...categories.map((c) => categoryTotal(c, findings)))
+  const projection = forecast(score)
+  const january = projection[projection.length - 1]
 
   return (
     <>
@@ -56,11 +58,14 @@ export default function Home() {
       </div>
 
       <div className="stat-grid" style={{ marginTop: 12 }}>
-        <div className="stat">
-          <div className="label">Predicted click chance</div>
+        <button className="stat stat-btn" onClick={() => setClickInfoOpen(true)} aria-label="What is the predicted click chance">
+          <div className="row spread">
+            <div className="label">Predicted click chance</div>
+            <Info size={14} color="var(--muted)" />
+          </div>
           <div className="num" style={{ color: probability > 50 ? 'var(--high)' : 'var(--accent)' }}>{probability}%</div>
           <div className="hint">for an email written for you, ±6%</div>
-        </div>
+        </button>
         <div className="stat">
           <div className="label">Open exposures</div>
           <div className="num">{openFindings.length}</div>
@@ -93,17 +98,23 @@ export default function Home() {
 
       <h2>Where your risk comes from</h2>
       <div className="card">
+        <p className="small muted" style={{ margin: '0 0 12px' }}>
+          How your score of <strong style={{ color: 'var(--text)' }}>{score}</strong> points is split by type of exposure.
+        </p>
         {categories.map((c) => {
           const total = categoryTotal(c, findings)
           const open = categoryTotal(c, openFindings)
+          const share = score > 0 ? (open / score) * 100 : 0
           return (
             <div key={c} style={{ marginBottom: 12 }}>
               <div className="row spread small" style={{ marginBottom: 6 }}>
                 <span>{c}</span>
-                <span className="muted">{open} / {total} pts</span>
+                <span className="muted">
+                  {open === 0 ? `fixed (${total} pts removed)` : `${open} of ${score} pts · ${Math.round(share)}%`}
+                </span>
               </div>
               <div className="bar">
-                <span style={{ width: `${(open / maxCategory) * 100}%`, background: open ? 'var(--high)' : 'var(--accent)' }} />
+                <span style={{ width: `${share}%`, background: 'var(--high)' }} />
               </div>
             </div>
           )
@@ -112,11 +123,15 @@ export default function Home() {
 
       <h2>Exposure forecast</h2>
       <div className="card">
-        <TrendChart history={history} forecastValues={forecast(score)} />
+        <TrendChart history={history} forecast={projection} />
         <p className="small muted" style={{ margin: '8px 0 0' }}>
-          <span style={{ color: 'var(--high)', fontWeight: 600 }}>Dashed line:</span> if nothing changes, new breaches
-          and posts are predicted to push your score to <strong style={{ color: 'var(--text)' }}>{forecast(score)[2]}</strong> by
-          January.
+          <span style={{ color: 'var(--high)', fontWeight: 600 }}>Dashed line:</span> if you keep posting like you do now
+          and fix nothing, your score is expected to reach <strong style={{ color: 'var(--text)' }}>{january.value}</strong>{' '}
+          by January (likely range {january.low} to {january.high}).
+        </p>
+        <p className="small muted" style={{ margin: '6px 0 0' }}>
+          The increase slows down because most of your useful details are already public. A new data breach would add
+          more points at once.
         </p>
       </div>
 
@@ -131,6 +146,45 @@ export default function Home() {
           exposure profile clicked at about this rate.
         </p>
         <Link to="/model" className="btn btn-secondary" onClick={() => setInfoOpen(false)}>
+          How the prediction works
+        </Link>
+      </BottomSheet>
+
+      <BottomSheet open={clickInfoOpen} onClose={() => setClickInfoOpen(false)}>
+        <h2 style={{ marginTop: 0 }}>Score and click chance: what is the difference?</h2>
+        <p className="muted small">
+          They answer two different questions, and the second is calculated from the first.
+        </p>
+        <div className="card" style={{ marginTop: 10 }}>
+          <h3>Phishability Score: {score} / 100</h3>
+          <p className="muted small" style={{ margin: '6px 0 0' }}>
+            <strong style={{ color: 'var(--text)' }}>How much can an attacker learn about you?</strong> Every public detail
+            adds points.
+          </p>
+        </div>
+        <div className="card" style={{ marginTop: 10 }}>
+          <h3>Predicted click chance: {probability}%</h3>
+          <p className="muted small" style={{ margin: '6px 0 0' }}>
+            <strong style={{ color: 'var(--text)' }}>What does that mean in practice?</strong> Out of 100 people with a
+            score like yours who receive an email written for them, about {probability} click the link.
+          </p>
+        </div>
+        <p className="muted small">
+          The two numbers do not grow at the same rate. With few details an attacker cannot write a convincing email, so
+          the click chance stays low. Past a point, every extra detail makes the email much more believable:
+        </p>
+        <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+          {[20, 40, 60, 80].map((s) => (
+            <div key={s} className="stat" style={{ padding: 10, textAlign: 'center' }}>
+              <div className="label">Score {s}</div>
+              <div className="num" style={{ fontSize: 18 }}>{clickProbability(s)}%</div>
+            </div>
+          ))}
+        </div>
+        <p className="muted small">
+          That is why fixing a few high impact exposures lowers your click chance faster than your score.
+        </p>
+        <Link to="/model" className="btn btn-secondary" onClick={() => setClickInfoOpen(false)}>
           How the prediction works
         </Link>
       </BottomSheet>

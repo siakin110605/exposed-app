@@ -9,6 +9,7 @@ export default function Attack() {
   const { fixedIds, probability } = useAppState()
   const [view, setView] = useState('email')
   const [selected, setSelected] = useState(null)
+  const [touched, setTouched] = useState(false)
 
   const selectedFinding = findings.find((f) => f.id === selected)
   const usedCount = new Set(attackEmail.paragraphs.flat().filter((p) => p.finding).map((p) => p.finding)).size
@@ -33,7 +34,7 @@ export default function Attack() {
         <>
           <div className="row small muted" style={{ marginBottom: 10 }}>
             <MousePointerClick size={15} />
-            Tap a highlighted part to see where it came from
+            Tap a red part to see where it came from
           </div>
 
           <div className="email">
@@ -42,7 +43,7 @@ export default function Attack() {
               <div className="addr">&lt;{attackEmail.fromAddress}&gt; to me</div>
               <div className="subject">{attackEmail.subject}</div>
             </div>
-            <div className="email-body">
+            <div className={touched ? 'email-body' : 'email-body untouched'}>
               {attackEmail.paragraphs.map((parts, i) => (
                 <p key={i}>
                   {parts.map((part, j) => {
@@ -54,7 +55,12 @@ export default function Attack() {
                       <span
                         key={j}
                         className={classes.join(' ')}
-                        onClick={() => setSelected(selected === part.finding ? null : part.finding)}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => {
+                          setTouched(true)
+                          setSelected(selected === part.finding ? null : part.finding)
+                        }}
                       >
                         {part.text}
                       </span>

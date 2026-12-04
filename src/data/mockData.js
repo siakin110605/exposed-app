@@ -22,6 +22,7 @@ export const sources = [
 export const findings = [
   {
     id: 'breach-email',
+    fixTitle: 'Change the leaked password and turn on 2FA',
     title: 'Email found in 3 data breaches',
     source: 'breaches',
     category: 'Credentials',
@@ -31,14 +32,15 @@ export const findings = [
     howUsed:
       'Attackers buy breach lists to confirm your email is real and active. Old leaked passwords are tried on your other accounts (credential stuffing).',
     fixSteps: [
-      'Change the password on every account that used the leaked one',
-      'Turn on two-factor authentication on your email',
-      'Use a password manager so each password is unique',
+      'Change the password on every account that used the leaked one, starting with your email',
+      'Turn on two-factor authentication on your email (Google: Security > 2-Step Verification; Outlook: Security > Advanced security options)',
+      'Use a password manager so each password is unique, and let it flag reused ones',
     ],
     effort: 15,
   },
   {
     id: 'employer-public',
+    fixTitle: 'Remove your employer from your Instagram bio',
     title: 'Employer and role visible on 2 platforms',
     source: 'linkedin',
     category: 'Work',
@@ -48,13 +50,14 @@ export const findings = [
     howUsed:
       'Knowing where you work lets an attacker pretend to be HR, IT support or your manager. Fake HR emails are one of the most clicked phishing themes.',
     fixSteps: [
-      'Remove your employer from your Instagram bio',
-      'On LinkedIn, limit who can see your full profile to connections',
+      'Instagram: Edit profile > Bio, and remove the company name',
+      'LinkedIn: Settings > Visibility > Edit your public profile, and hide your current position from people outside your network',
     ],
     effort: 5,
   },
   {
     id: 'email-format',
+    fixTitle: 'Flag emails from outside your company in your inbox',
     title: 'Work email format can be guessed',
     source: 'web',
     category: 'Work',
@@ -64,13 +67,14 @@ export const findings = [
     howUsed:
       'With your name and employer, an attacker can guess your work email and target you directly, skipping your personal inbox filters.',
     fixSteps: [
-      'Ask your IT team to turn on external sender warnings',
-      'Treat any unexpected internal email with links as suspicious',
+      'In your mail app, create a rule that colours every email not sent from your company domain (Outlook: Settings > Mail > Rules; Gmail: Settings > Filters)',
+      'If an "internal" email asks you to sign, pay or log in, confirm with the sender by phone or chat before clicking',
     ],
-    effort: 2,
+    effort: 4,
   },
   {
     id: 'phone-forum',
+    fixTitle: 'Delete your phone number from the old forum post',
     title: 'Phone number on an old forum profile',
     source: 'web',
     category: 'Contact',
@@ -80,29 +84,31 @@ export const findings = [
     howUsed:
       'A public phone number enables SMS phishing (smishing), fake courier messages and SIM swap attempts.',
     fixSteps: [
-      'Log in to the forum and delete or edit the old post',
-      'Ask your mobile carrier to add a PIN to your account',
+      'Search the forum for your number, then delete or edit the 2019 post (if you lost access, use the forum contact form to ask for removal)',
+      'Ask your mobile carrier to add a PIN to your account, so nobody can move your number to a new SIM',
     ],
     effort: 10,
   },
   {
     id: 'routine-location',
-    title: 'Weekly routine visible from stories',
+    fixTitle: 'Remove the library tag from your posts',
+    title: 'Weekly routine visible from tagged posts',
     source: 'instagram',
     category: 'Location',
     severity: 'medium',
     weight: 8,
-    found: 'Tagged at the university library most Tuesdays and Thursdays, 16:00 to 19:00',
+    found: 'Location tag "University Library" on 11 public posts, mostly Tuesday and Thursday afternoons',
     howUsed:
       'Attackers time their messages for when you are busy or distracted, which makes you more likely to click without checking.',
     fixSteps: [
-      'Stop tagging recurring locations',
-      'Share stories with Close Friends only',
+      'Instagram: open each post with the library tag, tap ... > Edit, and remove the location',
+      'Post places after you have left them, not while you are there',
     ],
     effort: 3,
   },
   {
     id: 'manager-name',
+    fixTitle: 'Edit the LinkedIn post that names your manager',
     title: 'Your manager can be identified',
     source: 'linkedin',
     category: 'Work',
@@ -112,13 +118,14 @@ export const findings = [
     howUsed:
       'An email that names your real manager feels trustworthy. This is the core of CEO fraud and fake approval requests.',
     fixSteps: [
-      'Edit or archive posts that name colleagues',
-      'Agree with your team on how real urgent requests are made',
+      'LinkedIn: open the post, tap ... > Edit post, and remove the name (or ... > Delete post)',
+      'Agree with your manager that urgent requests are always confirmed by phone or in person',
     ],
     effort: 5,
   },
   {
     id: 'security-answers',
+    fixTitle: 'Replace guessable security answers',
     title: 'Possible security question answers',
     source: 'instagram',
     category: 'Personal',
@@ -129,12 +136,13 @@ export const findings = [
       'Many account recovery flows still ask for a pet name or birthday. These are also used in password guessing.',
     fixSteps: [
       'Replace security answers with random words saved in your password manager',
-      'Hide your birthday from your public profile',
+      'Instagram: archive the posts that show your pet name or birthday (... > Archive), so only you can see them',
     ],
     effort: 8,
   },
   {
     id: 'github-email',
+    fixTitle: 'Hide your email in GitHub commits',
     title: 'Personal email in public commits',
     source: 'github',
     category: 'Contact',

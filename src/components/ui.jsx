@@ -97,11 +97,11 @@ export function ScoreGauge({ score }) {
   )
 }
 
-export function TrendChart({ history, forecastValues }) {
+export function TrendChart({ history, forecast }) {
   const width = 310
   const height = 110
   const pad = 14
-  const points = [...history.map((h) => h.score), ...forecastValues]
+  const points = [...history.map((h) => h.score), ...forecast.map((f) => f.value)]
   const labels = [...history.map((h) => h.label), 'Nov', 'Dec', 'Jan']
   const min = 30
   const max = 100
@@ -110,12 +110,14 @@ export function TrendChart({ history, forecastValues }) {
 
   const past = history.map((h, i) => `${x(i)},${y(h.score)}`).join(' ')
   const lastIndex = history.length - 1
-  const future = [history[lastIndex].score, ...forecastValues]
-    .map((v, i) => `${x(lastIndex + i)},${y(v)}`)
-    .join(' ')
+  const last = history[lastIndex].score
+  const future = [last, ...forecast.map((f) => f.value)].map((v, i) => `${x(lastIndex + i)},${y(v)}`).join(' ')
+  const upper = [last, ...forecast.map((f) => f.high)].map((v, i) => `${x(lastIndex + i)},${y(v)}`)
+  const lower = [last, ...forecast.map((f) => f.low)].map((v, i) => `${x(lastIndex + i)},${y(v)}`).reverse()
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label="Score trend and forecast">
+    <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label="Score trend and forecast with range">
+      <polygon points={[...upper, ...lower].join(' ')} fill="var(--high)" opacity="0.15" />
       <polyline points={past} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" />
       <polyline points={future} fill="none" stroke="var(--high)" strokeWidth="2.5" strokeDasharray="5 5" />
       {points.map((v, i) => (

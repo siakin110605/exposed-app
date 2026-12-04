@@ -613,6 +613,18 @@ p {
   padding: 14px;
 }
 
+.stat-btn {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+.stat-btn:hover {
+  border-color: var(--muted);
+}
+
 .stat .label {
   font-size: 12px;
   color: var(--muted);
@@ -703,8 +715,36 @@ p {
   cursor: pointer;
 }
 
+.hl::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: var(--high);
+  vertical-align: super;
+}
+
+.email-body.untouched .hl::after {
+  animation: hl-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes hl-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 92, 108, 0.6); }
+  50% { box-shadow: 0 0 0 5px rgba(255, 92, 108, 0); }
+}
+
+.hl:hover {
+  background: rgba(255, 92, 108, 0.35);
+}
+
 .hl.selected {
   background: rgba(255, 92, 108, 0.45);
+}
+
+.hl.neutralised::after {
+  display: none;
 }
 
 .hl.neutralised {

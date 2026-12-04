@@ -61,7 +61,7 @@ export default function FixPlan() {
             <span className="rank">{i + 1}</span>
             <div style={{ flex: 1 }}>
               <Link to={`/exposures/${fix.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                <h3>{fix.fixSteps[0]}</h3>
+                <h3>{fix.fixTitle}</h3>
               </Link>
               <div className="row small muted" style={{ marginTop: 6, gap: 10, flexWrap: 'wrap' }}>
                 <SeverityPill severity={fix.severity} />
@@ -111,7 +111,7 @@ export default function FixPlan() {
             <div key={f.id} className="fix-card done row">
               <CheckCircle2 size={20} color="var(--accent)" />
               <div style={{ flex: 1 }}>
-                <h3 style={{ textDecoration: 'line-through' }}>{f.fixSteps[0]}</h3>
+                <h3 style={{ textDecoration: 'line-through' }}>{f.fixTitle}</h3>
                 <div className="small muted">−{f.weight} pts</div>
               </div>
               <button className="link-btn" onClick={() => toggleFixed(f.id)}>Undo</button>

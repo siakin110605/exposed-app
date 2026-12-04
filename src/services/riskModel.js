@@ -23,12 +23,22 @@ export function riskLevel(score) {
   return { label: 'Low risk', color: 'var(--accent)', key: 'low' }
 }
 
-// Forecast for the next months if nothing is fixed: new breaches and posts keep adding exposure.
+// Forecast for the next months if nothing is fixed.
+// Growth slows down over time, because most of the useful details are already public
+// and each new one adds less. The range shows how uncertain the estimate is; it leans upwards
+// because a single new breach can add many points at once.
 export function forecast(currentScore, months = 3) {
-  const monthlyDrift = 3.5
-  return Array.from({ length: months }, (_, i) =>
-    Math.min(100, Math.round(currentScore + monthlyDrift * (i + 1)))
-  )
+  const expectedSteps = [2, 1.5, 1]
+  let expected = currentScore
+  return Array.from({ length: months }, (_, i) => {
+    expected += expectedSteps[i] ?? 1
+    const spread = 2 * (i + 1)
+    return {
+      value: Math.min(100, Math.round(expected)),
+      low: Math.max(currentScore, Math.round(expected - spread / 2)),
+      high: Math.min(100, Math.round(expected + spread)),
+    }
+  })
 }
 
 // Recommender: rank open fixes by impact per minute of effort.
