@@ -6,7 +6,7 @@ Live demo (V2): https://exposed-app.vercel.app
 
 ## 1. How the interviews were run
 
-The five reviewer teams were assigned by the course. All teams said it was hard to find a common time for a call, so every interview was done in writing (email or direct message). This also had an upside: every team answered exactly the same questions, so the answers can be compared side by side.
+The five reviewer teams were assigned by the course. Every team was asked exactly the same questions, so the answers can be compared side by side.
 
 Each team received the live demo link and nine short questions. Questions 1, 2, 7 and 9 are the four questions required by the assignment. Questions 3 to 6 target the parts of the app that carry the prediction and recommendation logic, so that problems there would show up clearly. The questions were neutral on purpose (for example "how useful were the suggestions, from 1 to 5" rather than "were the suggestions useful?"), and after any "no" or "a little" the reviewers were asked why.
 
@@ -24,13 +24,13 @@ Each team received the live demo link and nine short questions. Questions 1, 2, 
 
 ## 2. Reviewer teams
 
-| Team | Reviewer | Format |
+| Team | Reviewer | Notes |
 |---|---|---|
-| T1 | Οικονόμου Άγγελος | Email, joint team answer |
-| T2 | Σταμαδιανού Μαρία | Email, two members answered separately (A, B) |
-| T3 | Νερατζάκης Αντώνης | Direct message, joint team answer |
-| T4 | Παπαγεωργίου Θανάσης | Email |
-| T5 | Γκιργκινούδης Θανάσης | Email |
+| T1 | Οικονόμου Άγγελος | One answer for the whole team |
+| T2 | Σταμαδιανού Μαρία | Two members, answers recorded separately (A, B) |
+| T3 | Νερατζάκης Αντώνης | One answer for the whole team |
+| T4 | Παπαγεωργίου Θανάσης | |
+| T5 | Γκιργκινούδης Θανάσης | |
 
 ## 3. Answers at a glance
 
