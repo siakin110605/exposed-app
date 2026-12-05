@@ -1,5 +1,12 @@
 # Exposed: Mockup V2 Report
 
+| | |
+|---|---|
+| **Author** | Anastasia Kynigopoulou (solo project) |
+| **Team** | 104 |
+| **Assignment** | HW2, Mockup V2 |
+| **Date** | December 2026 |
+
 This report covers the second iteration of the Exposed mockup. Five reviewer teams used the first version (V1), I interviewed each of them, and V2 was built from their feedback. For every suggestion it lists what changed, what was only partly adopted and what was rejected, with the reasoning.
 
 Live demo (V2): https://exposed-app.vercel.app
@@ -76,7 +83,29 @@ Each team received the live demo link and nine short questions. Questions 1, 2, 
 | C7 | "A breach lookup gives 80% of the value" | T5 | "How it works" has a new "More than a breach check" section showing that in the demo scan breaches are only 14 of 72 points, and that the other 58 come from details a breach lookup never sees. |
 | C8 | "How to fix" steps are too general, especially for old posts | T4, T5 | Every fix now has concrete steps with where to tap (for example "LinkedIn: open the post, tap ... > Edit post"), and the Fix plan cards use short action titles, with the full steps in Details. |
 
-## 6. Suggestions only partly adopted
+## 6. Before and after
+
+**C2 and C5: category bars and forecast (Home).** In V1 every bar was measured against the largest category, so "14 / 14 pts" looked half empty. In V2 each bar is that category's share of the score, and the forecast is more conservative and shows a likely range.
+
+![Category bars and forecast, V1 and V2](docs/hw2/home-bars-forecast.png)
+
+**C1: click chance explanation (Home).** New in V2: tapping the click chance card explains how it differs from the score.
+
+![Click chance explanation](docs/hw2/click-chance-info.png)
+
+**C6: tappable details (Attack).** In V2 each highlighted detail has a marker that pulses until the first tap.
+
+![Attack email highlights, V1 and V2](docs/hw2/attack-highlights.png)
+
+**C3 and C8: Fix plan.** The company oriented fix ("Ask your IT team") is gone, and every card has a short action title, with concrete steps in Details.
+
+![Fix plan, V1 and V2](docs/hw2/fix-plan.png)
+
+**C4 and C7: How it works.** New sections on where the data comes from and how Exposed differs from a breach lookup.
+
+![New sections in How it works](docs/hw2/how-it-works-new.png)
+
+## 7. Suggestions only partly adopted
 
 | Suggestion | Raised by | Decision |
 |---|---|---|
@@ -84,7 +113,7 @@ Each team received the live demo link and nine short questions. Questions 1, 2, 
 | Guarantee data protection and reliability of the estimates | T2 (A) | Covered with the data sources section (C4) and the explanation of the click chance and its margin (C1). |
 | Simulations that prepare the user for future scenarios | T2 | A good fit for the app. It is a new feature rather than a fix, so it is planned for the next version: a short "real or phishing?" practice mode built from the user's own exposures. |
 
-## 7. Suggestions rejected
+## 8. Suggestions rejected
 
 | Suggestion | Raised by | Reason |
 |---|---|---|
@@ -92,7 +121,7 @@ Each team received the live demo link and nine short questions. Questions 1, 2, 
 | Would not pay for a subscription | T3 | No change needed. The mockup has no payments. The comment is noted for when a business model is defined. |
 | "Would not download it" | T5 | Not a change in itself, but the reasons behind it (C4, C5, C7) were all addressed. |
 
-## 8. Summary
+## 9. Summary
 
 V1 worked well as a whole: nobody got lost, everyone noticed the live update, and four of five teams would download the app. The interviews still found real problems. The most common one, raised by four of five teams, was that the prediction was not explained well enough next to the score. Other issues were a display bug in the category bars, a recommendation meant for companies, and data sources that were not realistic. V2 fixes all of these, while keeping the scope of an interactive mockup.
 

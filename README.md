@@ -37,6 +37,7 @@ Security tools usually protect people after the phishing email arrives. I wanted
 | Interactive mockup | 10 connected screens. Every button works, and actions update the score, the prediction and the attack email live |
 | Intuitive for a new user | Onboarding slides, a pre-filled demo profile, info sheets that explain the score, and a "How it works" screen |
 | Code in a GitHub repository | This repository |
+| Mockup V2 (HW2) | Interviews with 5 reviewer teams, feedback per team, changes made and rejected with reasons, all in the [V2 report](HW2_REPORT.md). V2 is live at the demo link |
 
 ## User Flow
 
