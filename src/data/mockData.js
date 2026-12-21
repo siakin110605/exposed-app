@@ -28,6 +28,7 @@ export const findings = [
     category: 'Credentials',
     severity: 'high',
     weight: 14,
+    breaches: 3,
     found: 'daphne.kalogirou@example.com in PhotoShare (2021), ShopZone (2023), StudyHub (2024)',
     howUsed:
       'Attackers buy breach lists to confirm your email is real and active. Old leaked passwords are tried on your other accounts (credential stuffing).',
@@ -228,5 +229,49 @@ export const alerts = [
     title: 'New exposure found',
     body: 'Your email appeared in the StudyHub breach.',
     time: '2h ago',
+  },
+]
+
+// "Real or phishing?" quiz. The number of right answers (0 to 4) is the awareness input of the model.
+export const quizQuestions = [
+  {
+    id: 'q1',
+    fromName: 'IT Service Desk',
+    fromAddress: 'it-support@quillmoor-helpdesk.example',
+    subject: 'Your password expires today',
+    body: 'Your Quillmoor password expires in 2 hours. To keep access to your email, confirm your current password here: quillmoor-helpdesk.example/keep-access',
+    answer: 'phishing',
+    explain:
+      'The domain is quillmoor-helpdesk.example, not quillmoor.example, and real IT never asks for your current password.',
+  },
+  {
+    id: 'q2',
+    fromName: 'University Library',
+    fromAddress: 'library@university.example',
+    subject: 'Your reserved book is ready',
+    body: 'The book you reserved, "Statistics for Data Analysis", is ready for pickup at the front desk until Friday. No action is needed online.',
+    answer: 'real',
+    explain:
+      'It comes from the real library domain, matches something you did, and asks you to do nothing online.',
+  },
+  {
+    id: 'q3',
+    fromName: 'Nikos Petridis',
+    fromAddress: 'nikos.petridis.office@mail.example',
+    subject: 'Quick favour, are you at your desk?',
+    body: 'I am in a client meeting and cannot call. I need 5 gift cards for a client today, can you buy them and send me the codes? I will pay you back tomorrow.',
+    answer: 'phishing',
+    explain:
+      'A personal address using your manager\'s name, urgency, and a request for gift card codes: a classic CEO fraud pattern.',
+  },
+  {
+    id: 'q4',
+    fromName: 'Quillmoor Payroll',
+    fromAddress: 'payroll@quillmoor.example',
+    subject: 'November payslip available',
+    body: 'Your November payslip is available. Open the HR portal from your usual bookmark to view it. We will never ask for your password by email.',
+    answer: 'real',
+    explain:
+      'The sender is the real company domain, there is no link to click, and it tells you to use your own bookmark.',
   },
 ]

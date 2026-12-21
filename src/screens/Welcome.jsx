@@ -17,7 +17,7 @@ const slides = [
   {
     icon: ShieldCheck,
     title: 'Fix what matters first',
-    text: 'A personal fix plan ranks every exposure by how much risk it removes for the time it takes. Watch your score drop as you go.',
+    text: 'A personal fix plan ranks every exposure by what helped people like you and how much it lowers your predicted risk. Watch your score drop as you go.',
   },
 ]
 

@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { attackEmail, demoProfile, findings } from '../data/mockData.js'
-import { clickProbability, phishabilityScore } from '../services/riskModel.js'
+import { phishabilityScore } from '../services/riskModel.js'
+import { clickPercent, featuresFor, predictClick } from '../services/model.js'
 
-const STORAGE_KEY = 'exposed-demo-state-v2'
-const OLD_STORAGE_KEYS = ['exposed-demo-state']
+const STORAGE_KEY = 'exposed-demo-state-v3'
+const OLD_STORAGE_KEYS = ['exposed-demo-state', 'exposed-demo-state-v2']
 
 const initialState = {
   onboarded: false,
@@ -12,6 +13,7 @@ const initialState = {
   fixedIds: [],
   dismissedIds: [],
   feedback: {},
+  quizScore: null,
   settings: {
     monitoring: true,
     alerts: true,
@@ -56,12 +58,17 @@ export function AppStateProvider({ children }) {
 
   const value = useMemo(() => {
     const score = phishabilityScore(findings, state.fixedIds)
+    const features = featuresFor(findings, state.fixedIds, state.quizScore)
     const update = (patch) => setState((s) => ({ ...s, ...patch }))
 
     return {
       ...state,
       score,
-      probability: clickProbability(score),
+      features,
+      prediction: predictClick(features),
+      probability: clickPercent(features),
+      clickChanceWith: (fixedIds) => clickPercent(featuresFor(findings, fixedIds, state.quizScore)),
+      setQuizScore: (quizScore) => update({ quizScore }),
       toast,
       showToast: setToast,
       completeOnboarding: () => update({ onboarded: true }),

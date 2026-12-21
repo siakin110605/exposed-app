@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Brain, ChevronRight, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { Brain, ChevronRight, GraduationCap, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { useAppState } from '../state/AppState.jsx'
 import { BottomSheet, PageHeader, Toggle } from '../components/ui.jsx'
 
@@ -96,6 +96,11 @@ export default function Profile() {
         <span className="grow">How the prediction works</span>
         <ChevronRight size={16} />
       </Link>
+      <Link to="/quiz" className="list-item">
+        <GraduationCap size={20} color="var(--accent)" />
+        <span className="grow">Real or phishing? quiz</span>
+        <ChevronRight size={16} />
+      </Link>
       <button className="list-item" onClick={() => navigate('/scan')}>
         <RefreshCw size={20} color="var(--accent)" />
         <span className="grow">Run a new scan now</span>
@@ -106,7 +111,7 @@ export default function Profile() {
         <span className="grow" style={{ color: 'var(--high)' }}>Delete my data</span>
       </button>
 
-      <p className="small muted" style={{ textAlign: 'center', marginTop: 18 }}>Exposed v0.1 · interactive prototype</p>
+      <p className="small muted" style={{ textAlign: 'center', marginTop: 18 }}>Exposed v1.0 · course project</p>
 
       <BottomSheet open={confirmDelete} onClose={() => setConfirmDelete(false)}>
         <h2 style={{ marginTop: 0 }}>Delete all your data?</h2>

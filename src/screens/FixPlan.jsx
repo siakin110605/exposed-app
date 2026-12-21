@@ -1,22 +1,26 @@
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Clock, Crosshair, PartyPopper, Sparkles, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { CheckCircle2, Clock, Crosshair, PartyPopper, Sparkles, Star, ThumbsDown, ThumbsUp, TrendingDown } from 'lucide-react'
 import { findings } from '../data/mockData.js'
-import { explainRecommendation, phishabilityScore, rankFixes, riskLevel } from '../services/riskModel.js'
+import { phishabilityScore, riskLevel } from '../services/riskModel.js'
+import { explainRecommendation, rankFixes } from '../services/model.js'
 import { attackFindingIds, useAppState } from '../state/AppState.jsx'
 import { PageHeader, SeverityPill } from '../components/ui.jsx'
 
 export default function FixPlan() {
-  const { fixedIds, dismissedIds, feedback, score, toggleFixed, dismissFix, restoreDismissed, setFeedback, showToast } =
-    useAppState()
+  const {
+    fixedIds, dismissedIds, feedback, score, probability, quizScore, clickChanceWith,
+    toggleFixed, dismissFix, restoreDismissed, setFeedback, showToast,
+  } = useAppState()
 
-  const plan = rankFixes(findings, fixedIds, attackFindingIds, dismissedIds)
+  const plan = rankFixes(findings, fixedIds, attackFindingIds, dismissedIds, quizScore)
   const done = findings.filter((f) => fixedIds.includes(f.id))
   const level = riskLevel(score)
 
   function markDone(fix) {
     const newScore = phishabilityScore(findings, [...fixedIds, fix.id])
+    const newChance = clickChanceWith([...fixedIds, fix.id])
     toggleFixed(fix.id)
-    showToast(`Score ${score} → ${newScore}. Plan updated.`)
+    showToast(`Score ${score} → ${newScore}, click chance ${probability}% → ${newChance}%`)
   }
 
   function vote(fix, value) {
@@ -31,7 +35,7 @@ export default function FixPlan() {
 
   return (
     <>
-      <PageHeader title="Fix plan" subtitle="Ranked for you by risk removed per minute" />
+      <PageHeader title="Fix plan" subtitle="Ranked by people like you and by your predicted risk" />
 
       <div className="sticky-summary">
         <div className="card">
@@ -66,7 +70,13 @@ export default function FixPlan() {
               <div className="row small muted" style={{ marginTop: 6, gap: 10, flexWrap: 'wrap' }}>
                 <SeverityPill severity={fix.severity} />
                 <span className="row" style={{ gap: 4 }}><Clock size={13} /> {fix.effort} min</span>
-                <span style={{ color: 'var(--accent)', fontWeight: 600 }}>−{fix.weight} pts</span>
+                <span className="row stars-inline" style={{ gap: 3 }}><Star size={13} /> {fix.stars.toFixed(1)}</span>
+                {fix.drop > 0 && (
+                  <span className="row" style={{ gap: 3, color: 'var(--accent)', fontWeight: 600 }}>
+                    <TrendingDown size={13} /> click → {fix.clickAfter}%
+                  </span>
+                )}
+                <span className="muted">−{fix.weight} pts</span>
                 {fix.inAttack && (
                   <span className="row" style={{ gap: 4, color: 'var(--high)' }}><Crosshair size={13} /> in attack</span>
                 )}
@@ -76,7 +86,7 @@ export default function FixPlan() {
 
           <div className="why">
             <Sparkles size={15} color="var(--accent)" style={{ flexShrink: 0 }} />
-            <span><strong style={{ color: 'var(--text)' }}>Why this is #{i + 1}:</strong> {explainRecommendation(fix, i)}</span>
+            <span><strong style={{ color: 'var(--text)' }}>Why this is #{i + 1}:</strong> {explainRecommendation(fix)}</span>
           </div>
 
           <div className="fix-actions">

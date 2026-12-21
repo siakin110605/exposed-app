@@ -11,6 +11,7 @@ import Attack from './screens/Attack.jsx'
 import FixPlan from './screens/FixPlan.jsx'
 import Profile from './screens/Profile.jsx'
 import ModelInfo from './screens/ModelInfo.jsx'
+import Quiz from './screens/Quiz.jsx'
 
 // Screens before the first scan have no tab bar
 function FlowLayout() {
@@ -51,6 +52,7 @@ export default function App() {
               <Route path="/fixes" element={<FixPlan />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/model" element={<ModelInfo />} />
+              <Route path="/quiz" element={<Quiz />} />
             </Route>
             <Route path="*" element={<StartRedirect />} />
           </Routes>

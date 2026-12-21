@@ -1,6 +1,12 @@
 import { BarChart3, Database, ListOrdered, ShieldCheck } from 'lucide-react'
 import { findings } from '../data/mockData.js'
+import { FEATURE_LABEL, metrics } from '../services/model.js'
+import { useAppState } from '../state/AppState.jsx'
 import { PageHeader } from '../components/ui.jsx'
+import TreePath from '../components/TreePath.jsx'
+
+const pct = (v) => `${Math.round(v * 100)}%`
+const bandLabel = { '(-0.001, 0.15]': '0 to 15%', '(0.15, 0.3]': '15 to 30%', '(0.3, 0.5]': '30 to 50%', '(0.5, 1.0]': 'over 50%' }
 
 const dataSources = [
   { source: 'Data breaches', how: 'Official breach notification APIs, checked by email' },
@@ -18,12 +24,12 @@ const steps = [
   {
     icon: BarChart3,
     title: '2. Predict your risk',
-    text: 'Each exposure becomes a feature (for example "employer is public", "phone is public"). A classifier trained on results from simulated phishing campaigns predicts how likely someone with your profile is to click a targeted email.',
+    text: `Each exposure becomes a feature (for example "employer is public", "phone is public"), plus your quiz result. A decision tree trained on ${metrics.data.users.toLocaleString('en-US')} synthetic users predicts how likely someone with your profile is to click a targeted email.`,
   },
   {
     icon: ListOrdered,
     title: '3. Recommend fixes',
-    text: 'The fix plan ranks actions by how many points they remove per minute of effort. Fixes that break your simulated attack get a boost, and your 👍 / 👎 feedback adjusts future suggestions.',
+    text: `A k-nearest-neighbors recommender finds the ${metrics.knn.k} synthetic users whose exposure profile is closest to yours and predicts how useful each fix would be for you from their ratings. The tree adds how much each fix lowers your click chance. A 👎 removes a suggestion from your plan.`,
   },
   {
     icon: ShieldCheck,
@@ -33,6 +39,10 @@ const steps = [
 ]
 
 export default function ModelInfo() {
+  const { prediction, quizScore } = useAppState()
+  const t = metrics.tree
+  const k = metrics.knn
+  const knnGain = Math.round((1 - k.testMae / k.baselineMae) * 100)
   const total = findings.reduce((sum, f) => sum + f.weight, 0)
   const breachPoints = findings.filter((f) => f.source === 'breaches').reduce((sum, f) => sum + f.weight, 0)
 
@@ -82,17 +92,84 @@ export default function ModelInfo() {
         </p>
       </div>
 
+      <h2>Your prediction, step by step</h2>
+      <div className="card">
+        <p className="small muted" style={{ margin: 0 }}>
+          The tree asks one question at a time about your profile until it reaches a group of similar people.
+        </p>
+        <TreePath prediction={prediction} quizTaken={quizScore != null} />
+      </div>
+
+      <h2>How well the models work</h2>
+      <div className="card">
+        <h3>Click prediction: decision tree</h3>
+        <p className="small muted" style={{ margin: '6px 0 10px' }}>
+          Trained on {metrics.data.train.toLocaleString('en-US')} synthetic users and tested on{' '}
+          {metrics.data.test.toLocaleString('en-US')} it had never seen. Depth {t.maxDepth}, {t.leaves} leaves, chosen
+          with 5-fold cross validation.
+        </p>
+        <div className="stat-grid">
+          <div className="stat">
+            <div className="label">ROC AUC</div>
+            <div className="num" style={{ fontSize: 22 }}>{t.testAuc.toFixed(2)}</div>
+            <div className="hint">0.5 = guessing, 1 = perfect</div>
+          </div>
+          <div className="stat">
+            <div className="label">Accuracy</div>
+            <div className="num" style={{ fontSize: 22 }}>{pct(t.testAccuracy)}</div>
+            <div className="hint">{pct(t.baselineAccuracy)} if it always said "no click"</div>
+          </div>
+        </div>
+        <p className="small muted" style={{ margin: '12px 0 6px' }}>
+          Only {pct(metrics.data.clickRate)} of people click, so accuracy says little. What matters is that the predicted
+          chances match what happened:
+        </p>
+        <table className="metric-table small">
+          <thead>
+            <tr><th>Predicted</th><th>People</th><th>Predicted avg</th><th>Clicked</th></tr>
+          </thead>
+          <tbody>
+            {t.calibration.map((c) => (
+              <tr key={c.band}>
+                <td>{bandLabel[c.band] ?? c.band}</td>
+                <td>{c.people}</td>
+                <td>{pct(c.predicted)}</td>
+                <td>{pct(c.actual)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="small muted" style={{ margin: '12px 0 6px' }}>What the tree relies on most:</p>
+        {t.importance.slice(0, 5).map((f) => (
+          <div key={f.feature} style={{ marginBottom: 8 }}>
+            <div className="row spread small"><span>{FEATURE_LABEL[f.feature]}</span><span className="muted">{pct(f.importance)}</span></div>
+            <div className="bar"><span style={{ width: pct(f.importance / t.importance[0].importance), background: 'var(--accent)' }} /></div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card" style={{ marginTop: 12 }}>
+        <h3>Fix plan: k-nearest neighbors</h3>
+        <p className="small muted" style={{ margin: '6px 0 0' }}>
+          K = {k.k}, chosen on a validation set. On test users it predicts the star rating of a fix with an average error
+          of <strong style={{ color: 'var(--text)' }}>{k.testMae.toFixed(2)} stars</strong>, against{' '}
+          {k.baselineMae.toFixed(2)} when every fix just gets its average rating: {knnGain}% better, because it listens to
+          people like you.
+        </p>
+      </div>
+
       <h2>Model inputs</h2>
       <div className="card">
         <div className="chips" style={{ flexWrap: 'wrap' }}>
-          {['Breach count', 'Employer public', 'Work email guessable', 'Phone public', 'Routine visible', 'Colleagues named', 'Security answers', 'Account age'].map((f) => (
+          {Object.values(FEATURE_LABEL).map((f) => (
             <span key={f} className="chip">{f}</span>
           ))}
         </div>
       </div>
 
       <p className="small muted" style={{ marginTop: 16 }}>
-        Predictions are estimates with a margin of about ±6%. They describe risk, not certainty.
+        The models are trained on synthetic data, built from documented assumptions about phishing risk, because real
+        click data from phishing campaigns is not public. Predictions describe risk, not certainty.
       </p>
     </>
   )

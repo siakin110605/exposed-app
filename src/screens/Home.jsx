@@ -1,21 +1,25 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, ChevronRight, Crosshair, Info, TrendingUp } from 'lucide-react'
+import { Bell, ChevronRight, Crosshair, GraduationCap, Info, TrendingUp } from 'lucide-react'
 import { alerts, findings, peerAverage, scoreHistory } from '../data/mockData.js'
-import { clickProbability, forecast, phishabilityScore, rankFixes } from '../services/riskModel.js'
+import { forecast, phishabilityScore } from '../services/riskModel.js'
+import { metrics, rankFixes } from '../services/model.js'
 import { attackFindingIds, useAppState } from '../state/AppState.jsx'
 import { BottomSheet, PageHeader, ScoreGauge, TrendChart } from '../components/ui.jsx'
+import TreePath from '../components/TreePath.jsx'
 
 const categories = ['Credentials', 'Work', 'Contact', 'Location', 'Personal']
+const metricsUsers = metrics.data.users.toLocaleString('en-US')
 
 export default function Home() {
-  const { profile, score, probability, fixedIds } = useAppState()
+  const { profile, score, probability, prediction, fixedIds, quizScore, clickChanceWith } = useAppState()
   const [infoOpen, setInfoOpen] = useState(false)
   const [clickInfoOpen, setClickInfoOpen] = useState(false)
   const [alertOpen, setAlertOpen] = useState(false)
 
   const openFindings = findings.filter((f) => !fixedIds.includes(f.id))
-  const topThree = rankFixes(findings, fixedIds, attackFindingIds).slice(0, 3)
+  const topThree = rankFixes(findings, fixedIds, attackFindingIds, [], quizScore).slice(0, 3)
+  const projectedChance = clickChanceWith([...fixedIds, ...topThree.map((f) => f.id)])
   const projectedScore = phishabilityScore(findings, [...fixedIds, ...topThree.map((f) => f.id)])
   const history = [...scoreHistory.slice(0, -1), { label: 'Oct', score }]
   const categoryTotal = (c, list) => list.filter((f) => f.category === c).reduce((s, f) => s + f.weight, 0)
@@ -64,7 +68,7 @@ export default function Home() {
             <Info size={14} color="var(--muted)" />
           </div>
           <div className="num" style={{ color: probability > 50 ? 'var(--high)' : 'var(--accent)' }}>{probability}%</div>
-          <div className="hint">for an email written for you, ±6%</div>
+          <div className="hint">from {prediction.n} similar people</div>
         </button>
         <div className="stat">
           <div className="label">Open exposures</div>
@@ -79,9 +83,29 @@ export default function Home() {
           <div className="grow">
             <h3>Fix the top {topThree.length} to drop to {projectedScore}</h3>
             <div className="meta">
-              Predicted click chance {probability}% → {clickProbability(projectedScore)}%, about{' '}
+              Predicted click chance {probability}% → {projectedChance}%, about{' '}
               {topThree.reduce((s, f) => s + f.effort, 0)} min
             </div>
+          </div>
+          <ChevronRight size={18} />
+        </Link>
+      )}
+
+      {quizScore == null ? (
+        <Link to="/quiz" className="list-item">
+          <GraduationCap size={22} color="var(--medium)" />
+          <div className="grow">
+            <h3>Real or phishing? Take the 1 minute quiz</h3>
+            <div className="meta">Your result is used by the prediction. Until then it assumes an average result.</div>
+          </div>
+          <ChevronRight size={18} />
+        </Link>
+      ) : (
+        <Link to="/quiz" className="list-item">
+          <GraduationCap size={22} color="var(--accent)" />
+          <div className="grow">
+            <h3>Quiz result: {quizScore} of 4</h3>
+            <div className="meta">Included in your prediction. Tap to try again.</div>
           </div>
           <ChevronRight size={18} />
         </Link>
@@ -142,8 +166,8 @@ export default function Home() {
           you. It is based on how much useful information about you is public, and how an attacker could combine it.
         </p>
         <p className="muted small">
-          The predicted click chance comes from a model trained on simulated phishing campaigns: people with a similar
-          exposure profile clicked at about this rate.
+          The predicted click chance comes from a decision tree trained on {metricsUsers} simulated people: those with
+          an exposure profile like yours clicked a targeted email at about this rate.
         </p>
         <Link to="/model" className="btn btn-secondary" onClick={() => setInfoOpen(false)}>
           How the prediction works
@@ -153,7 +177,7 @@ export default function Home() {
       <BottomSheet open={clickInfoOpen} onClose={() => setClickInfoOpen(false)}>
         <h2 style={{ marginTop: 0 }}>Score and click chance: what is the difference?</h2>
         <p className="muted small">
-          They answer two different questions, and the second is calculated from the first.
+          They answer two different questions and are calculated in different ways.
         </p>
         <div className="card" style={{ marginTop: 10 }}>
           <h3>Phishability Score: {score} / 100</h3>
@@ -166,23 +190,18 @@ export default function Home() {
           <h3>Predicted click chance: {probability}%</h3>
           <p className="muted small" style={{ margin: '6px 0 0' }}>
             <strong style={{ color: 'var(--text)' }}>What does that mean in practice?</strong> Out of 100 people with a
-            score like yours who receive an email written for them, about {probability} click the link.
+            profile like yours who receive an email written for them, about {probability} click the link.
           </p>
         </div>
         <p className="muted small">
-          The two numbers do not grow at the same rate. With few details an attacker cannot write a convincing email, so
-          the click chance stays low. Past a point, every extra detail makes the email much more believable:
+          The score adds up points for every public detail. The click chance comes from a decision tree that looks at
+          which details are public together, and at your quiz result. Some details matter much more in combination: a
+          named manager is a strong pretext only when your employer is public too. This is how the tree reached your{' '}
+          {probability}%:
         </p>
-        <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
-          {[20, 40, 60, 80].map((s) => (
-            <div key={s} className="stat" style={{ padding: 10, textAlign: 'center' }}>
-              <div className="label">Score {s}</div>
-              <div className="num" style={{ fontSize: 18 }}>{clickProbability(s)}%</div>
-            </div>
-          ))}
-        </div>
+        <TreePath prediction={prediction} quizTaken={quizScore != null} />
         <p className="muted small">
-          That is why fixing a few high impact exposures lowers your click chance faster than your score.
+          That is why some fixes lower your click chance a lot and others only lower your score.
         </p>
         <Link to="/model" className="btn btn-secondary" onClick={() => setClickInfoOpen(false)}>
           How the prediction works

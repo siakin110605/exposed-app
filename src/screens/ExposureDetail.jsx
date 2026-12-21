@@ -7,7 +7,7 @@ import { PageHeader, SeverityPill, SourceIcon } from '../components/ui.jsx'
 
 export default function ExposureDetail() {
   const { id } = useParams()
-  const { fixedIds, toggleFixed, score, showToast } = useAppState()
+  const { fixedIds, toggleFixed, score, probability, clickChanceWith, showToast } = useAppState()
   const finding = findings.find((f) => f.id === id)
   if (!finding) return <Navigate to="/exposures" replace />
 
@@ -17,7 +17,7 @@ export default function ExposureDetail() {
   function handleToggle() {
     if (!fixed) {
       const newScore = phishabilityScore(findings, [...fixedIds, finding.id])
-      showToast(`Nice! Score ${score} → ${newScore}`)
+      showToast(`Nice! Score ${score} → ${newScore}, click chance ${probability}% → ${clickChanceWith([...fixedIds, finding.id])}%`)
     }
     toggleFixed(finding.id)
   }
@@ -63,6 +63,12 @@ export default function ExposureDetail() {
         <div className="row small muted" style={{ marginTop: 4 }}>
           <Clock size={14} /> About {finding.effort} min · removes {finding.weight} points
         </div>
+        {!fixed && (
+          <div className="small muted" style={{ marginTop: 6 }}>
+            Predicted click chance after this fix:{' '}
+            <strong style={{ color: 'var(--text)' }}>{probability}% → {clickChanceWith([...fixedIds, finding.id])}%</strong>
+          </div>
+        )}
       </div>
 
       <div style={{ marginTop: 20 }}>
