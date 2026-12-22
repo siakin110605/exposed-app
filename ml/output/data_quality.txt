@@ -1,0 +1,37 @@
+People written by the LLM: 5000 of 5000 seeds
+Corrections made to the LLM answers:
+  work email without public employer: 1
+  value out of range: 0
+  rating for a fix that does not apply: 2
+  missing rating for a fix that applies: 0
+  age outside the seed band: 0
+
+Diversity:
+  different job titles: 1381
+  different first names: 392
+  different exposure profiles (8 exposures): 240
+  duplicate bios: 0
+
+Share of people with each exposure, by occupation group:
+                                      employer_public  work_email_exposed  phone_public  routine_visible  manager_named  personal_answers_public  email_in_commits
+occupation_group                                                                                                                                                  
+creative and media                               0.36                0.19          0.61             0.70           0.20                     0.55              0.09
+education                                        0.72                0.40          0.08             0.70           0.58                     0.53              0.02
+engineering and research                         0.76                0.53          0.06             0.51           0.45                     0.11              0.24
+finance and accounting                           0.75                0.62          0.09             0.39           0.36                     0.54              0.04
+freelancer or between jobs                       0.05                0.00          0.78             0.46           0.01                     0.68              0.13
+healthcare                                       0.69                0.37          0.28             0.56           0.34                     0.42              0.00
+human resources and recruiting                   0.88                0.72          0.12             0.39           0.70                     0.34              0.00
+legal and consulting                             0.88                0.73          0.18             0.36           0.56                     0.27              0.01
+management and executives                        0.89                0.76          0.48             0.60           0.74                     0.35              0.01
+office and administration                        0.71                0.53          0.34             0.45           0.55                     0.57              0.00
+public sector and municipal services             0.74                0.46          0.19             0.64           0.61                     0.34              0.00
+retail and hospitality                           0.55                0.18          0.58             0.61           0.44                     0.56              0.00
+retired                                          0.07                0.00          0.34             0.61           0.07                     0.83              0.00
+sales and marketing                              0.82                0.68          0.35             0.64           0.62                     0.47              0.01
+software and IT                                  0.74                0.48          0.03             0.31           0.29                     0.11              0.89
+trades and logistics                             0.42                0.16          0.79             0.55           0.27                     0.36              0.00
+university student                               0.28                0.03          0.04             0.55           0.07                     0.57              0.47
+
+Averages: unresolved_breaches 1.08, awareness 2.31, workload 3.50, tech_comfort 3.17
+Click rate: 20.1%

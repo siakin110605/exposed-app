@@ -39,7 +39,7 @@ Security tools usually protect people after the phishing email arrives. I wanted
 | Intuitive for a new user | Onboarding slides, a pre-filled demo profile, info sheets that explain the score, and a "How it works" screen |
 | Code in a GitHub repository | This repository |
 | Mockup V2 (HW2) | Interviews with 5 reviewer teams, feedback per team, changes made and rejected with reasons, all in the [V2 report](HW2_REPORT.md) |
-| Data, model and connection (HW3) | 5,000 synthetic users, a decision tree and a k-NN recommender trained and evaluated on them, both running in the app, a new quiz feature that feeds the model, and a full test of the app. Code in [`ml/`](ml/README.md), summary in the [V3 report](HW3_REPORT.md). V3 is live at the demo link |
+| Data, model and connection (HW3) | 5,000 synthetic users written by an LLM and completed in Python, a decision tree and a k-NN recommender trained and evaluated on them, both running in the app, a new quiz feature that feeds the model, and a full test of the app. Code in [`ml/`](ml/README.md), summary in the [V3 report](HW3_REPORT.md). V3 is live at the demo link |
 
 ## User Flow
 
@@ -92,19 +92,19 @@ Tools like Have I Been Pwned only report breaches, and OSINT tools are built for
 
 ## Prediction and Recommendation
 
-Both models are trained in Python on 5,000 synthetic users and exported to JSON, so they run in the browser and the live demo needs no server. Everything is reproducible with two commands; the full method, the assumptions behind the data and all results are in [`ml/README.md`](ml/README.md).
+Both models are trained in Python on 5,000 synthetic users and exported to JSON, so they run in the browser and the live demo needs no server. The full method, the assumptions behind the data and all results are in [`ml/README.md`](ml/README.md).
 
-**Synthetic data.** Every synthetic user has the same features the app detects in a scan (breaches with a password still in use, public employer, guessable work email, public phone, visible routine, named manager, public security answers, email in commits), a quiz result from 0 to 4, whether they clicked a simulated targeted phishing email, and star ratings for the fixes they needed. Real data of this kind is not public, so it is generated from documented assumptions with random noise.
+**Synthetic data.** Every synthetic user has the same features the app detects in a scan (breaches with a password still in use, public employer, guessable work email, public phone, visible routine, named manager, public security answers, email in commits), a quiz result from 0 to 4, whether they clicked a simulated targeted phishing email, and star ratings for the fixes they needed. Real data of this kind is not public, so it is generated in two parts. A language model writes each person (job, age, life, online habits, what is public about them, how rushed and how confident with technology they are), from seeds that Python draws with fixed shares of occupations, ages and countries, so the 5,000 people are realistic and diverse. Python then adds what an LLM is not reliable at: the quiz result, whether they clicked (a documented logistic model) and the value of each fix given the person's other exposures. The result is checked for diversity, duplicates and impossible combinations ([quality report](ml/output/data_quality.txt)).
 
 **Predictive model: decision tree.** A CART tree (Gini) predicts whether a person clicks. The predicted chance is the share of clickers in the leaf the person lands in. Depth chosen with 5-fold cross validation, and monotonic constraints so that fixing an exposure can never raise the risk.
 
 | Test set (1,000 users) | Value |
 |---|---|
-| ROC AUC | 0.75 (best possible on this data: 0.81) |
-| Accuracy | 81% (80% by always predicting "no click") |
-| Calibration | predicted 10 / 23 / 40 / 61%, actually clicked 9 / 25 / 44 / 62% |
+| ROC AUC | 0.84 (ceiling with the hidden traits: 0.89) |
+| Accuracy | 84% (80% by always predicting "no click") |
+| Calibration | predicted 5 / 23 / 39 / 64%, actually clicked 4 / 16 / 39 / 66% |
 
-**Recommender: k-nearest neighbors.** Finds the K = 20 synthetic users whose profile is closest to yours and predicts the rating of each fix as a match-weighted average of their stars, as in the course tutorial. Average error 0.49 stars, against 0.61 for the average rating of each fix. The fix plan combines it with the tree: `stars + (drop in click chance) / 10`.
+**Recommender: k-nearest neighbors.** Finds the K = 80 synthetic users whose profile is closest to yours and predicts the rating of each fix as a match-weighted average of their stars, as in the course tutorial. Average error 0.56 stars, against 0.62 for the average rating of each fix. The fix plan combines it with the tree: `stars + (drop in click chance) / 10`.
 
 **Score and forecast.** The Phishability Score is a weighted count of what is public (`src/services/riskModel.js`), and the forecast projects it for the next 3 months with a likely range. These are rule based, not trained.
 
@@ -121,7 +121,7 @@ flowchart LR
     D --> UI
     M --> UI
     R --> UI
-    P[ml/ Python<br/>generate data, train] -->|export| J
+    P[ml/ LLM + Python<br/>generate data, train] -->|export| J
 ```
 
 A real version would replace `mockData.js` with a scan backend. The models and the screens do not depend on where the findings come from.
@@ -134,15 +134,17 @@ A real version would replace `mockData.js` with a scan backend. The models and t
 - Lucide icons
 - Plain CSS with custom properties
 - Python, NumPy, pandas and scikit-learn for the data and the models
+- OpenAI API (gpt-6-luna) to write the synthetic personas
 
 ## Project Structure
 
 ```
 ml/
-├── generate_data.py        synthetic users
+├── llm_personas.py         the LLM writes the synthetic people
+├── generate_data.py        cleaning, quiz, click, quality report
 ├── train.py                trains, evaluates and exports both models
-├── data/                   the generated dataset
-└── output/tree.txt         the trained tree as rules
+├── data/                   LLM answers, personas and the training dataset
+└── output/                 the tree (rules and picture), data quality report
 src/
 ├── App.jsx                 routes
 ├── components/
@@ -192,6 +194,7 @@ To generate the data and retrain the models (Python 3.10 or newer):
 
 ```bash
 pip install -r ml/requirements.txt
+python ml/llm_personas.py      # optional, needs an OpenAI API key in ml/.env; the answers are already saved
 python ml/generate_data.py
 python ml/train.py
 ```
@@ -214,9 +217,10 @@ These were found while testing every screen for V3 and could not be fully solved
 | Issue | Why | What was tried |
 |---|---|---|
 | The scan is simulated and always returns the same demo profile | A real scan needs official API access (breach notification services, LinkedIn, Instagram) and a backend that stores tokens safely, which is outside the scope of a course project | The scan screen, the data model and the model inputs are built so that real findings can replace `mockData.js` without changing the screens or the models |
-| The models are trained on synthetic data | Real results of targeted phishing tests linked to people's public exposure are not public, and collecting them would mean phishing real people | The assumptions are documented one by one in [`ml/README.md`](ml/README.md), the data is reproducible, and the app states that predictions come from synthetic data |
-| Some fixes do not change the predicted click chance on their own | The tree has 12 leaves, so it groups people coarsely. For the demo profile, for example, removing the employer from Instagram does not move the person to a different leaf | A deeper tree was tested; it did not predict better on unseen users (cross validation AUC 0.720 at depth 4, 0.723 at depth 6) and was harder to explain. The app says so in the recommendation text, and the k-NN rating still ranks these fixes |
-| A logistic regression predicts clicks better than the tree (AUC 0.81 against 0.75) | The data was generated by a logistic process, which favours that model | The tree was kept because the app can show each user the exact questions behind their prediction, and because it is the method taught in the course. Both are reported in `metrics.json` |
+| The models are trained on synthetic data | Real results of targeted phishing tests linked to people's public exposure are not public, and collecting them would mean phishing real people | The people are written by an LLM for realism and diversity, the click comes from assumptions documented one by one in [`ml/README.md`](ml/README.md), the data is checked and reproducible, and the app states that predictions come from synthetic data |
+| Some fixes do not change the predicted click chance on their own | The tree has 12 leaves, so it groups people coarsely. For the demo profile, for example, removing the employer from Instagram does not move the person to a different leaf | A deeper tree was tested; it did not predict better on unseen users (cross validation AUC 0.808 at depth 4, 0.809 at depth 6) and was harder to explain. The app says so in the recommendation text, and the k-NN rating still ranks these fixes |
+| A logistic regression predicts clicks better than the tree (AUC 0.89 against 0.84) | The data was generated by a logistic process, which favours that model | The tree was kept because the app can show each user the exact questions behind their prediction, and because it is the method taught in the course. Both are reported in `metrics.json` |
+| The LLM gave almost the same fix ratings to everyone and ignored combinations of exposures | Language models are not reliable at fine numeric judgements | A second LLM pass with explicit instructions about combinations was tried and rated almost every fix 4 or 5. The ratings now combine the LLM's rating (the person's own view) with fixed combination values in Python, documented in [`ml/README.md`](ml/README.md) |
 | 👍 does not change the ranking | The k-NN ratings come from the synthetic users, not from the person using the app, and one person's votes are too few to retrain | 👎 removes the fix from the plan. In a real version, votes would be stored as new ratings and the neighbors updated |
 | Notifications, monitoring and the forecast are simulated | They need a backend that re-scans on a schedule and keeps history | The settings are saved locally and the forecast uses the demo score history |
 | The quiz has only 4 emails | A longer quiz would give a finer awareness score, but the model was trained with a 0 to 4 scale | The 4 emails cover the main tricks (lookalike domain, fake manager, and two real emails), and the quiz can be retaken |

@@ -1,34 +1,34 @@
 |--- manager_named <= 0.50
-|   |--- work_email_exposed <= 0.50
-|   |   |--- routine_visible <= 0.50
-|   |   |   |--- phone_public <= 0.50
-|   |   |   |   |--- weights: [930.00, 64.00] class: 0
-|   |   |   |--- phone_public >  0.50
-|   |   |   |   |--- weights: [318.00, 38.00] class: 0
-|   |   |--- routine_visible >  0.50
-|   |   |   |--- weights: [647.00, 111.00] class: 0
-|   |--- work_email_exposed >  0.50
-|   |   |--- personal_answers_public <= 0.50
-|   |   |   |--- phone_public <= 0.50
-|   |   |   |   |--- weights: [214.00, 48.00] class: 0
-|   |   |   |--- phone_public >  0.50
-|   |   |   |   |--- weights: [93.00, 21.00] class: 0
-|   |   |--- personal_answers_public >  0.50
-|   |   |   |--- weights: [272.00, 85.00] class: 0
-|--- manager_named >  0.50
 |   |--- awareness <= 1.50
-|   |   |--- work_email_exposed <= 0.50
-|   |   |   |--- email_in_commits <= 0.50
-|   |   |   |   |--- weights: [91.00, 63.00] class: 0
-|   |   |   |--- email_in_commits >  0.50
-|   |   |   |   |--- weights: [20.00, 21.00] class: 1
-|   |   |--- work_email_exposed >  0.50
-|   |   |   |--- phone_public <= 0.50
-|   |   |   |   |--- weights: [53.00, 66.00] class: 1
-|   |   |   |--- phone_public >  0.50
-|   |   |   |   |--- weights: [17.00, 41.00] class: 1
+|   |   |--- awareness <= 0.50
+|   |   |   |--- weights: [125.00, 34.00] class: 0
+|   |   |--- awareness >  0.50
+|   |   |   |--- personal_answers_public <= 0.50
+|   |   |   |   |--- weights: [251.00, 30.00] class: 0
+|   |   |   |--- personal_answers_public >  0.50
+|   |   |   |   |--- weights: [210.00, 41.00] class: 0
 |   |--- awareness >  1.50
-|   |   |--- unresolved_breaches <= 1.50
-|   |   |   |--- weights: [416.00, 142.00] class: 0
-|   |   |--- unresolved_breaches >  1.50
-|   |   |   |--- weights: [138.00, 91.00] class: 0
+|   |   |--- work_email_exposed <= 0.50
+|   |   |   |--- phone_public <= 0.50
+|   |   |   |   |--- weights: [993.00, 20.00] class: 0
+|   |   |   |--- phone_public >  0.50
+|   |   |   |   |--- weights: [338.00, 21.00] class: 0
+|   |   |--- work_email_exposed >  0.50
+|   |   |   |--- weights: [317.00, 32.00] class: 0
+|--- manager_named >  0.50
+|   |--- unresolved_breaches <= 1.50
+|   |   |--- personal_answers_public <= 0.50
+|   |   |   |--- weights: [443.00, 154.00] class: 0
+|   |   |--- personal_answers_public >  0.50
+|   |   |   |--- weights: [205.00, 106.00] class: 0
+|   |--- unresolved_breaches >  1.50
+|   |   |--- awareness <= 1.50
+|   |   |   |--- phone_public <= 0.50
+|   |   |   |   |--- weights: [19.00, 32.00] class: 1
+|   |   |   |--- phone_public >  0.50
+|   |   |   |   |--- weights: [24.00, 87.00] class: 1
+|   |   |--- awareness >  1.50
+|   |   |   |--- awareness <= 2.50
+|   |   |   |   |--- weights: [92.00, 109.00] class: 1
+|   |   |   |--- awareness >  2.50
+|   |   |   |   |--- weights: [178.00, 139.00] class: 0

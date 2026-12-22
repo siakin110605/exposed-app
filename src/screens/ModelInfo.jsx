@@ -168,8 +168,9 @@ export default function ModelInfo() {
       </div>
 
       <p className="small muted" style={{ marginTop: 16 }}>
-        The models are trained on synthetic data, built from documented assumptions about phishing risk, because real
-        click data from phishing campaigns is not public. Predictions describe risk, not certainty.
+        The models are trained on synthetic data, because real click data from phishing campaigns is not public. The
+        synthetic people (their jobs, habits and what they share online) were written by a language model; whether they
+        clicked comes from documented assumptions about phishing risk. Predictions describe risk, not certainty.
       </p>
     </>
   )

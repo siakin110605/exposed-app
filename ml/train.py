@@ -27,7 +27,7 @@ from sklearn.metrics import accuracy_score, brier_score_loss, confusion_matrix, 
 from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
 
-from generate_data import BASE_LOGIT, EFFECTS, FEATURES, FIXES, FIX_FEATURE, PRETEXT_BONUS
+from generate_data import FEATURES, FIXES, FIX_FEATURE
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data" / "synthetic_users.csv"
@@ -93,14 +93,6 @@ def save_tree_picture(tree, path):
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
-
-
-def true_probability(X):
-    """The click probability used to generate the data, without the random noise.
-    Only possible with synthetic data: it shows the best AUC any model could reach on these features."""
-    logit = BASE_LOGIT + sum(effect * X[f].to_numpy() for f, effect in EFFECTS.items())
-    logit = logit + PRETEXT_BONUS * X["employer_public"].to_numpy() * X["manager_named"].to_numpy()
-    return 1 / (1 + np.exp(-logit))
 
 
 def export_tree(tree: DecisionTreeClassifier) -> dict:
@@ -191,7 +183,7 @@ def main() -> None:
     rating_cols = [f"rating_{fix}" for fix in FIXES]
     train_users, test_users = df.loc[X_train.index], df.loc[X_test.index]
     fit_users, val_users = train_test_split(train_users, test_size=0.25, random_state=SEED)
-    k_results = {k: evaluate_knn(fit_users, val_users, rating_cols, k) for k in (5, 10, 20, 40, 80)}
+    k_results = {k: evaluate_knn(fit_users, val_users, rating_cols, k) for k in (5, 10, 20, 40, 80, 160)}
     best_k = min(k_results, key=k_results.get)
     knn_mae = evaluate_knn(train_users, test_users, rating_cols, best_k)
     fix_means = train_users[rating_cols].mean()
@@ -228,7 +220,7 @@ def main() -> None:
             "leaves": int(tree.get_n_leaves()),
             "cvAucByDepth": {str(d): round(v, 3) for d, v in cv_auc.items()},
             "testAuc": round(float(roc_auc_score(y_test, proba)), 3),
-            "bestPossibleAuc": round(float(roc_auc_score(y_test, true_probability(X_test))), 3),
+            "bestPossibleAuc": round(float(roc_auc_score(y_test, df.loc[X_test.index, "true_probability"])), 3),
             "logisticRegressionAuc": round(float(logreg_auc), 3),
             "testAccuracy": round(float(accuracy_score(y_test, pred)), 3),
             "baselineAccuracy": round(float(baseline), 3),
@@ -259,7 +251,7 @@ def main() -> None:
     save_tree_picture(tree, OUTPUT / "tree.png")
 
     print(f"Decision tree: depth {depth}, {tree.get_n_leaves()} leaves")
-    print(f"  test AUC {metrics['tree']['testAuc']} (best possible on this data: {metrics['tree']['bestPossibleAuc']}), accuracy {metrics['tree']['testAccuracy']} "
+    print(f"  test AUC {metrics['tree']['testAuc']} (ceiling with the hidden traits: {metrics['tree']['bestPossibleAuc']}), accuracy {metrics['tree']['testAccuracy']} "
           f"(always guessing 'no click': {metrics['tree']['baselineAccuracy']})")
     print(f"  for comparison, logistic regression AUC {metrics['tree']['logisticRegressionAuc']}")
     print(f"k-NN: K = {best_k}, test MAE {knn_mae:.3f} stars (fix average only: {baseline_mae:.3f})")

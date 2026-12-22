@@ -3,7 +3,7 @@
     "users": 5000,
     "train": 4000,
     "test": 1000,
-    "clickRate": 0.198
+    "clickRate": 0.201
   },
   "tree": {
     "criterion": "gini",
@@ -11,102 +11,103 @@
     "minSamplesLeaf": 40,
     "leaves": 12,
     "cvAucByDepth": {
-      "2": 0.695,
-      "3": 0.716,
-      "4": 0.72,
-      "5": 0.722,
-      "6": 0.723,
-      "7": 0.722,
-      "8": 0.723
+      "2": 0.784,
+      "3": 0.803,
+      "4": 0.808,
+      "5": 0.808,
+      "6": 0.809,
+      "7": 0.809,
+      "8": 0.809
     },
-    "testAuc": 0.75,
-    "bestPossibleAuc": 0.81,
-    "logisticRegressionAuc": 0.806,
-    "testAccuracy": 0.812,
-    "baselineAccuracy": 0.802,
-    "brier": 0.137,
+    "testAuc": 0.842,
+    "bestPossibleAuc": 0.891,
+    "logisticRegressionAuc": 0.889,
+    "testAccuracy": 0.836,
+    "baselineAccuracy": 0.799,
+    "brier": 0.119,
     "confusion": {
-      "tn": 786,
-      "fp": 16,
-      "fn": 172,
-      "tp": 26
+      "tn": 761,
+      "fp": 38,
+      "fn": 126,
+      "tp": 75
     },
     "calibration": [
       {
         "band": "(-0.001, 0.15]",
-        "people": 548,
-        "predicted": 0.104,
-        "actual": 0.091
+        "people": 450,
+        "predicted": 0.047,
+        "actual": 0.038
       },
       {
         "band": "(0.15, 0.3]",
-        "people": 307,
+        "people": 266,
         "predicted": 0.231,
-        "actual": 0.251
+        "actual": 0.158
       },
       {
         "band": "(0.3, 0.5]",
-        "people": 103,
-        "predicted": 0.402,
-        "actual": 0.437
+        "people": 171,
+        "predicted": 0.392,
+        "actual": 0.392
       },
       {
         "band": "(0.5, 1.0]",
-        "people": 42,
-        "predicted": 0.606,
-        "actual": 0.619
+        "people": 113,
+        "predicted": 0.641,
+        "actual": 0.664
       }
     ],
     "importance": [
       {
         "feature": "manager_named",
-        "importance": 0.612
-      },
-      {
-        "feature": "awareness",
-        "importance": 0.158
-      },
-      {
-        "feature": "work_email_exposed",
-        "importance": 0.123
+        "importance": 0.686
       },
       {
         "feature": "unresolved_breaches",
-        "importance": 0.044
+        "importance": 0.173
       },
       {
-        "feature": "routine_visible",
-        "importance": 0.032
-      },
-      {
-        "feature": "phone_public",
-        "importance": 0.018
+        "feature": "awareness",
+        "importance": 0.112
       },
       {
         "feature": "personal_answers_public",
+        "importance": 0.013
+      },
+      {
+        "feature": "phone_public",
+        "importance": 0.009
+      },
+      {
+        "feature": "work_email_exposed",
         "importance": 0.007
       },
       {
-        "feature": "email_in_commits",
-        "importance": 0.005
+        "feature": "employer_public",
+        "importance": 0.0
       },
       {
-        "feature": "employer_public",
+        "feature": "routine_visible",
+        "importance": 0.0
+      },
+      {
+        "feature": "email_in_commits",
         "importance": 0.0
       }
     ]
   },
   "knn": {
-    "k": 20,
+    "k": 80,
     "maeByK": {
-      "5": 0.507,
-      "10": 0.5,
-      "20": 0.494,
-      "40": 0.494,
-      "80": 0.507
+      "5": 0.565,
+      "10": 0.556,
+      "20": 0.553,
+      "40": 0.549,
+      "80": 0.545,
+      "160": 0.552
     },
-    "testMae": 0.494,
-    "baselineMae": 0.608,
+    "testMae": 0.555,
+    "baselineMae": 0.618,
     "neighborsShipped": 1500
   }
 }
