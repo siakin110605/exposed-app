@@ -75,7 +75,7 @@ The whole run used 544,366 input and 1,318,579 output tokens, about $0.71.
 | Different exposure profiles (of 768 possible) | 240 |
 | Duplicate bios | 0 |
 
-The exposures follow the person's job without being told to (share of each group with the exposure):
+The exposures follow the person's job (share of each group with the exposure). The prompt only hinted at this for one of them (email in commits, "mostly developers and students in tech"); the other differences come from the LLM:
 
 | Group | Employer public | Phone public | Manager named | Security answers public | Email in commits |
 |---|---|---|---|---|---|
@@ -141,7 +141,7 @@ Calibration, the most important check for an app that shows a percentage:
 | 30 to 50% | 171 | 39% | 39% |
 | over 50% | 113 | 64% | 66% |
 
-The 15 to 30% band is a little too high (23% predicted, 16% clicked). The tree puts several different profiles in the same leaf there, so they share one average. A deeper tree would fix this band but cross validation showed no overall gain, and it would make the explanation in the app longer.
+The 15 to 30% band is a little too high (23% predicted, 16% clicked). The tree puts several different profiles in the same leaf there, so they share one average. Deeper trees showed no overall gain in cross validation and would make the explanation in the app longer, so depth 4 was kept.
 
 The tree relies on whether the manager is named (69% of the importance), the number of breaches (17%) and the quiz result (11%).
 

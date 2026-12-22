@@ -83,7 +83,7 @@ The full report is in [`ml/output/data_quality.txt`](ml/output/data_quality.txt)
 | Different exposure profiles | 240 |
 | Duplicate bios | 0 |
 
-The exposures follow each person's job, without the prompt saying so:
+The exposures follow each person's job. The prompt only hinted at this for one of them (email in commits, "mostly developers and students in tech"); the other differences come from the LLM:
 
 | Group | Employer public | Phone public | Manager named | Security answers public | Email in commits |
 |---|---|---|---|---|---|
