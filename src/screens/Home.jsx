@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, ChevronRight, Crosshair, GraduationCap, Info, TrendingUp } from 'lucide-react'
-import { alerts, findings, peerAverage, scoreHistory } from '../data/mockData.js'
+import { Bell, ChevronRight, Crosshair, GraduationCap, Info, TrendingUp, UserCheck } from 'lucide-react'
+import { alerts, peerAverage, scoreHistory } from '../data/mockData.js'
+import { syntheticAverage } from '../services/peers.js'
 import { forecast, phishabilityScore } from '../services/riskModel.js'
 import { metrics, rankFixes } from '../services/model.js'
-import { attackFindingIds, useAppState } from '../state/AppState.jsx'
+import { useAppState } from '../state/AppState.jsx'
 import { BottomSheet, PageHeader, ScoreGauge, TrendChart } from '../components/ui.jsx'
 import TreePath from '../components/TreePath.jsx'
 
@@ -12,7 +13,10 @@ const categories = ['Credentials', 'Work', 'Contact', 'Location', 'Personal']
 const metricsUsers = metrics.data.users.toLocaleString('en-US')
 
 export default function Home() {
-  const { profile, score, probability, prediction, fixedIds, quizScore, clickChanceWith } = useAppState()
+  const {
+    profile, isSelf, selfName, findings, attackFindingIds,
+    score, probability, prediction, fixedIds, quizScore, clickChanceWith,
+  } = useAppState()
   const [infoOpen, setInfoOpen] = useState(false)
   const [clickInfoOpen, setClickInfoOpen] = useState(false)
   const [alertOpen, setAlertOpen] = useState(false)
@@ -29,16 +33,20 @@ export default function Home() {
   return (
     <>
       <PageHeader
-        title={`Hi, ${profile.name.split(' ')[0]}`}
-        subtitle="Last scan: today, 09:30"
-        action={
+        title={isSelf ? (selfName ? `Hi, ${selfName}` : 'Your result') : `Hi, ${profile.name.split(' ')[0]}`}
+        subtitle={isSelf ? 'From your own answers' : 'Demo profile · last scan today, 09:30'}
+        action={isSelf ? (
+          <Link to="/self-check" className="icon-btn" aria-label="Change my answers">
+            <UserCheck size={18} color="var(--text)" />
+          </Link>
+        ) : (
           <button className="icon-btn" onClick={() => setAlertOpen(true)} aria-label="Notifications">
             <Bell size={18} />
           </button>
-        }
+        )}
       />
 
-      {fixedIds.length === 0 && (
+      {!isSelf && fixedIds.length === 0 && (
         <button className="alert-banner" style={{ width: '100%', textAlign: 'left' }} onClick={() => setAlertOpen(true)}>
           <Bell size={18} color="var(--high)" />
           <span style={{ flex: 1 }}>
@@ -57,7 +65,8 @@ export default function Home() {
         </div>
         <ScoreGauge score={score} />
         <p className="small muted" style={{ margin: '6px 0 0' }}>
-          Average for people your age: <strong style={{ color: 'var(--text)' }}>{peerAverage}</strong>
+          {isSelf ? 'Average of the synthetic people' : 'Average for people your age'}:{' '}
+          <strong style={{ color: 'var(--text)' }}>{isSelf ? syntheticAverage : peerAverage}</strong>
         </p>
       </div>
 
@@ -77,15 +86,32 @@ export default function Home() {
         </div>
       </div>
 
+      {isSelf && (
+        <p className="small muted" style={{ margin: '10px 2px 0' }}>
+          This is an estimate from {metricsUsers} synthetic people, not a measurement of you.
+        </p>
+      )}
+
       {topThree.length > 0 && (
         <Link to="/fixes" className="list-item" style={{ marginTop: 12, borderColor: 'var(--accent)' }}>
           <TrendingUp size={22} color="var(--accent)" />
           <div className="grow">
-            <h3>Fix the top {topThree.length} to drop to {projectedScore}</h3>
+            <h3>{topThree.length === 1 ? 'Fix this one' : `Fix the top ${topThree.length}`} to drop to {projectedScore}</h3>
             <div className="meta">
               Predicted click chance {probability}% → {projectedChance}%, about{' '}
               {topThree.reduce((s, f) => s + f.effort, 0)} min
             </div>
+          </div>
+          <ChevronRight size={18} />
+        </Link>
+      )}
+
+      {!isSelf && (
+        <Link to="/self-check" className="list-item">
+          <UserCheck size={22} color="var(--accent)" />
+          <div className="grow">
+            <h3>Now check yourself</h3>
+            <div className="meta">8 questions, your own prediction and fix plan</div>
           </div>
           <ChevronRight size={18} />
         </Link>
@@ -115,17 +141,18 @@ export default function Home() {
         <Crosshair size={22} color="var(--high)" />
         <div className="grow">
           <h3>See the email an attacker would send you</h3>
-          <div className="meta">Built only from your public information</div>
+          <div className="meta">{isSelf ? 'Based on what you told us is public' : 'Built only from your public information'}</div>
         </div>
         <ChevronRight size={18} />
       </Link>
 
+      {findings.length > 0 && <>
       <h2>Where your risk comes from</h2>
       <div className="card">
         <p className="small muted" style={{ margin: '0 0 12px' }}>
           How your score of <strong style={{ color: 'var(--text)' }}>{score}</strong> points is split by type of exposure.
         </p>
-        {categories.map((c) => {
+        {categories.filter((c) => categoryTotal(c, findings) > 0).map((c) => {
           const total = categoryTotal(c, findings)
           const open = categoryTotal(c, openFindings)
           const share = score > 0 ? (open / score) * 100 : 0
@@ -145,6 +172,10 @@ export default function Home() {
         })}
       </div>
 
+      </>}
+
+      {/* the forecast needs past scans, which only the demo profile has */}
+      {!isSelf && <>
       <h2>Exposure forecast</h2>
       <div className="card">
         <TrendChart history={history} forecast={projection} />
@@ -158,6 +189,7 @@ export default function Home() {
           more points at once.
         </p>
       </div>
+      </>}
 
       <BottomSheet open={infoOpen} onClose={() => setInfoOpen(false)}>
         <h2 style={{ marginTop: 0 }}>What is the Phishability Score?</h2>

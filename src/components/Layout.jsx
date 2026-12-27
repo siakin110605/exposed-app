@@ -30,7 +30,7 @@ const tabs = [
 ]
 
 export default function Layout() {
-  const { fixedIds } = useAppState()
+  const { findings, fixedIds } = useAppState()
 
   return (
     <>
@@ -43,7 +43,7 @@ export default function Layout() {
           <NavLink key={to} to={to} className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}>
             <Icon size={22} />
             {label}
-            {to === '/exposures' && fixedIds.length === 0 && <span className="dot" />}
+            {to === '/exposures' && findings.length > 0 && fixedIds.length === 0 && <span className="dot" />}
           </NavLink>
         ))}
       </nav>

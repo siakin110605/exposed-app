@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, ChevronRight, Flag, MousePointerClick } from 'lucide-react'
-import { attackEmail, findings, redFlags } from '../data/mockData.js'
+import { redFlags } from '../data/mockData.js'
+import { selfRedFlags } from '../data/selfCheck.js'
 import { useAppState } from '../state/AppState.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
 export default function Attack() {
-  const { fixedIds, probability } = useAppState()
+  const { findings, attackEmail, isSelf, fixedIds, probability } = useAppState()
   const [view, setView] = useState('email')
   const [selected, setSelected] = useState(null)
   const [touched, setTouched] = useState(false)
+  const flags = isSelf ? selfRedFlags : redFlags
 
   const selectedFinding = findings.find((f) => f.id === selected)
   const usedCount = new Set(attackEmail.paragraphs.flat().filter((p) => p.finding).map((p) => p.finding)).size
@@ -19,7 +21,7 @@ export default function Attack() {
 
   return (
     <>
-      <PageHeader title="Your attack" subtitle="A phishing email built only from what we found about you" />
+      <PageHeader title="Your attack" subtitle={isSelf ? 'How a phishing email could use what you told us' : 'A phishing email built only from what we found about you'} />
 
       <div className="segmented">
         <button className={view === 'email' ? 'active' : ''} onClick={() => setView('email')}>
@@ -33,8 +35,12 @@ export default function Attack() {
       {view === 'email' ? (
         <>
           <div className="row small muted" style={{ marginBottom: 10 }}>
-            <MousePointerClick size={15} />
-            Tap a red part to see where it came from
+            <MousePointerClick size={15} style={{ flexShrink: 0 }} />
+            {usedCount === 0
+              ? 'Nothing about you is public, so only a generic email is left'
+              : isSelf
+                ? 'The attacker would fill in the red parts. Tap one to see why'
+                : 'Tap a red part to see where it came from'}
           </div>
 
           <div className="email">
@@ -55,6 +61,7 @@ export default function Attack() {
                       <span
                         key={j}
                         className={classes.join(' ')}
+                        style={isSelf ? { whiteSpace: 'nowrap' } : undefined}
                         role="button"
                         tabIndex={0}
                         onClick={() => {
@@ -109,7 +116,7 @@ export default function Attack() {
         </>
       ) : (
         <>
-          {redFlags.map((flag, i) => (
+          {flags.map((flag, i) => (
             <div key={flag.title} className="card">
               <div className="row">
                 <span className="source-icon sev-high">

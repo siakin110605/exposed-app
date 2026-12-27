@@ -3,6 +3,7 @@ import { AppStateProvider, useAppState } from './state/AppState.jsx'
 import Layout, { StatusBar, Toast } from './components/Layout.jsx'
 import Welcome from './screens/Welcome.jsx'
 import Setup from './screens/Setup.jsx'
+import SelfCheck from './screens/SelfCheck.jsx'
 import Scan from './screens/Scan.jsx'
 import Home from './screens/Home.jsx'
 import Exposures from './screens/Exposures.jsx'
@@ -42,6 +43,7 @@ export default function App() {
             <Route element={<FlowLayout />}>
               <Route path="/welcome" element={<Welcome />} />
               <Route path="/setup" element={<Setup />} />
+              <Route path="/self-check" element={<SelfCheck />} />
               <Route path="/scan" element={<Scan />} />
             </Route>
             <Route element={<Layout />}>

@@ -10,13 +10,13 @@ Works in any browser, no installation needed. On a phone it opens full screen li
 
 Exposed is a mobile app that scans the public information about you, predicts how likely you are to fall for a phishing message written specifically for you, and gives you a ranked plan to reduce that risk.
 
-> The click prediction and the fix recommendations come from **two trained models** (a decision tree and a k-nearest-neighbors recommender), trained on synthetic data and running inside the app. The scan itself is simulated: it always returns the same fictional demo profile. See [Known issues](#known-issues-and-limitations).
+> The click prediction and the fix recommendations come from **two trained models** (a decision tree and a k-nearest-neighbors recommender), trained on synthetic data and running inside the app. **Check yourself** runs them on your own answers to 8 questions. The demo scan is simulated and always returns the same fictional profile. See [Known issues](#known-issues-and-limitations).
 
 ## Versions
 
 | Version | What changed |
 |---|---|
-| **V3** (current) | Synthetic data, two trained models connected to the app, a new "Real or phishing?" quiz that feeds the prediction, and fixes from a full test of every screen. Details in the [V3 report](HW3_REPORT.md) and in [`ml/`](ml/README.md). |
+| **V3** (current) | Synthetic data, two trained models connected to the app, a "Check yourself" mode that runs the models on your own answers, a "Real or phishing?" quiz that feeds the prediction, and fixes from a full test of every screen. Details in the [V3 report](HW3_REPORT.md) and in [`ml/`](ml/README.md). |
 | V2 | Improvements from interviews with 5 reviewer teams: explanation of the click prediction, fixed category bars, a more realistic forecast with a likely range, recommendations for individuals, concrete fix steps, realistic data sources. Full details in the [V2 report](HW2_REPORT.md). |
 | V1 | First interactive mockup |
 
@@ -35,18 +35,20 @@ Security tools usually protect people after the phishing email arrives. I wanted
 | Novel mobile app idea | No existing consumer app combines a personal exposure scan, a predicted phishing risk and a simulated attack built from the user's own data |
 | Recommender system | **Fix plan**: a k-nearest-neighbors recommender predicts how useful each fix is for people with a profile like yours, combined with how much each fix lowers your predicted click chance. Every recommendation is explained |
 | Predictive model | **Predicted click chance** from a decision tree, with the questions that led to it shown to the user, plus the Phishability Score and a 3 month exposure forecast |
-| Interactive mockup | 10 connected screens. Every button works, and actions update the score, the prediction and the attack email live |
-| Intuitive for a new user | Onboarding slides, a pre-filled demo profile, info sheets that explain the score, and a "How it works" screen |
+| Interactive mockup | 12 connected screens. Every button works, and actions update the score, the prediction and the attack email live |
+| Intuitive for a new user | Onboarding slides, a choice between checking yourself and a ready demo profile, info sheets that explain the score, and a "How it works" screen |
 | Code in a GitHub repository | This repository |
 | Mockup V2 (HW2) | Interviews with 5 reviewer teams, feedback per team, changes made and rejected with reasons, all in the [V2 report](HW2_REPORT.md) |
-| Data, model and connection (HW3) | 5,000 synthetic users written by an LLM and completed in Python, a decision tree and a k-NN recommender trained and evaluated on them, both running in the app, a new quiz feature that feeds the model, and a full test of the app. Code in [`ml/`](ml/README.md), summary in the [V3 report](HW3_REPORT.md). V3 is live at the demo link |
+| Data, model and connection (HW3) | 5,000 synthetic users written by an LLM and completed in Python, a decision tree and a k-NN recommender trained and evaluated on them, both running in the app, two new features that feed the models (Check yourself and the quiz), and a full test of the app. Code in [`ml/`](ml/README.md), summary in the [V3 report](HW3_REPORT.md). V3 is live at the demo link |
 
 ## User Flow
 
 ```mermaid
 flowchart LR
-    A[Welcome slides<br/>+ consent] --> B[Enter details]
-    B --> C[Scan]
+    A[Welcome slides<br/>+ consent] --> B[Choose]
+    B -->|demo profile| C[Scan]
+    B -->|own answers| Y[Check yourself]
+    Y --> D
     C --> D[Home<br/>score and prediction]
     D --> E[Exposures]
     E --> F[Exposure detail]
@@ -76,7 +78,8 @@ Tools like Have I Been Pwned only report breaches, and OSINT tools are built for
 | Feature | Description |
 |---|---|
 | Onboarding | Three short slides explain the app, plus a consent step: users may only scan themselves |
-| Exposure scan | Animated scan across 5 public source types |
+| Check yourself | 8 questions about what is public. The score, the prediction, the fix plan and the attack email are then built from the user's own answers. It asks if a detail is public, never for the detail itself, and the answers stay on the device |
+| Exposure scan | Animated demo scan across 5 public source types |
 | Phishability Score | Gauge from 0 to 100 with risk level and comparison to peers |
 | Click prediction | Predicted chance of clicking a targeted email, from a trained decision tree. The user can see every question the tree asked and how many similar people clicked |
 | Real or phishing? quiz | Four short emails to judge. The result is an input of the prediction, so the same exposures are riskier for someone who misses the tricks |
@@ -152,9 +155,11 @@ src/
 │   ├── TreePath.jsx        the questions behind a prediction
 │   └── ui.jsx              gauge, trend chart, bottom sheet, shared UI
 ├── data/mockData.js        demo profile, findings, attack email, quiz
+├── data/selfCheck.js       the 8 questions, and the findings and attack built from the answers
 ├── model/                  trained models and test results (JSON, written by ml/train.py)
 ├── services/model.js       runs the tree and k-NN in the app, ranks fixes
 ├── services/riskModel.js   score and forecast
+├── services/peers.js       average score of the synthetic people
 ├── state/AppState.jsx      global state and actions
 └── screens/                one file per screen
 ```
@@ -172,6 +177,10 @@ src/
 | Real or phishing? quiz | Quiz result | Prediction explained |
 |---|---|---|
 | ![Quiz](docs/screenshots/quiz.png) | ![Quiz result](docs/screenshots/quiz-result.png) | ![Tree path](docs/screenshots/tree-path.png) |
+
+| Choose | Check yourself | Your own result | Your own attack |
+|---|---|---|---|
+| ![Choose](docs/screenshots/setup.png) | ![Check yourself](docs/screenshots/self-check.png) | ![Own result](docs/screenshots/self-result.png) | ![Own attack](docs/screenshots/self-attack.png) |
 
 ## Installation
 
@@ -202,7 +211,7 @@ python ml/train.py
 ## How to Use the Demo
 
 1. Go through the three welcome slides and accept the consent note.
-2. The form is pre-filled with a fictional demo profile (Daphne Kalogirou). Press **Scan my exposure**.
+2. Choose **Check yourself** to answer 8 questions and get your own result, or press **Run the demo scan** to see the fictional demo profile (Daphne Kalogirou). The steps below work with both, except the forecast, which only the demo has. You can switch at any time from **Profile**.
 3. On **Home**, look at the score, the predicted click chance and the forecast. Tap the click chance to see the questions the decision tree asked.
 4. Take the **Real or phishing?** quiz from Home. Your result changes the prediction and the order of the fix plan.
 5. Open **Attack** and tap the highlighted parts of the email to see where each detail came from.
@@ -216,7 +225,8 @@ These were found while testing every screen for V3 and could not be fully solved
 
 | Issue | Why | What was tried |
 |---|---|---|
-| The scan is simulated and always returns the same demo profile | A real scan needs official API access (breach notification services, LinkedIn, Instagram) and a backend that stores tokens safely, which is outside the scope of a course project | The scan screen, the data model and the model inputs are built so that real findings can replace `mockData.js` without changing the screens or the models |
+| The scan is simulated and always returns the same demo profile. The app cannot look up a real person by itself | A real scan needs official API access (breach notification services, LinkedIn, Instagram) and a backend that stores tokens safely, which is outside the scope of a course project | The scan screen, the data model and the model inputs are built so that real findings can replace `mockData.js` without changing the models. **Check yourself** was added so that anyone can use the models today: the person answers what a scan would look up. It depends on honest and informed answers, so every question says how to check |
+| The simulated attack in Check yourself has placeholders such as "[your manager]" | The app does not ask for the real details, to protect the user's privacy | The email includes only the kinds of detail the person said are public, and tapping one explains it |
 | The models are trained on synthetic data | Real results of targeted phishing tests linked to people's public exposure are not public, and collecting them would mean phishing real people | The people are written by an LLM for realism and diversity, the click comes from assumptions documented one by one in [`ml/README.md`](ml/README.md), the data is checked and reproducible, and the app states that predictions come from synthetic data |
 | Some fixes do not change the predicted click chance on their own | The tree has 12 leaves, so it groups people coarsely. For the demo profile, for example, removing the employer from Instagram does not move the person to a different leaf | A deeper tree was tested; it did not predict better on unseen users (cross validation AUC 0.808 at depth 4, 0.809 at depth 6) and was harder to explain. The app says so in the recommendation text, and the k-NN rating still ranks these fixes |
 | A logistic regression predicts clicks better than the tree (AUC 0.89 against 0.84) | The data was generated by a logistic process, which favours that model | The tree was kept because the app can show each user the exact questions behind their prediction, and because it is the method taught in the course. Both are reported in `metrics.json` |

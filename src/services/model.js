@@ -49,6 +49,11 @@ export function featuresFor(findings, fixedIds, awareness) {
   return x
 }
 
+// The exposures of the synthetic people who ship with the app, used to compare a score with theirs.
+export function syntheticProfiles() {
+  return knn.users.map((u) => Object.fromEntries(knn.features.map((f, j) => [f, u.x[j]])))
+}
+
 // ---------- decision tree: predicted click chance ----------
 
 // Sends a person down the tree. Returns the click chance (share of clickers in the leaf),
@@ -122,6 +127,15 @@ export function predictRatings(x) {
   return { ratings, k: knn.k, avgMatch }
 }
 
+// Average rating of every fix over all shipped users, for the rare profile
+// where none of the K neighbors needed that fix.
+const averageRating = Object.fromEntries(
+  knn.fixes.map((fix, j) => {
+    const rated = knn.users.map((u) => u.r[j]).filter((v) => v != null)
+    return [fix, rated.reduce((s, v) => s + v, 0) / rated.length]
+  })
+)
+
 // ---------- fix plan: both models together ----------
 
 // Every 10 points of click chance a fix removes count as one extra star.
@@ -138,7 +152,7 @@ export function rankFixes(findings, fixedIds, attackFindingIds, dismissedIds = [
       const after = predictClick(featuresFor(findings, [...fixedIds, f.id], awareness)).probability * 100
       const drop = Math.max(0, Math.round(now - after))
       const rating = ratings[f.id]
-      const stars = rating ? rating.stars : 3
+      const stars = rating ? rating.stars : averageRating[f.id]
       return {
         ...f,
         inAttack: attackFindingIds.includes(f.id),
@@ -153,7 +167,11 @@ export function rankFixes(findings, fixedIds, attackFindingIds, dismissedIds = [
 }
 
 export function explainRecommendation(fix) {
-  const reasons = [`people with a profile like yours rated it ${fix.stars.toFixed(1)} of 5`]
+  const reasons = [
+    fix.voters > 0
+      ? `people with a profile like yours rated it ${fix.stars.toFixed(1)} of 5`
+      : `nobody with a close profile needed this fix, so it gets its average rating, ${fix.stars.toFixed(1)} of 5`,
+  ]
   if (fix.drop > 0) reasons.push(`it lowers your predicted click chance by ${fix.drop} points`)
   else reasons.push('it does not change your predicted click chance on its own, but removes a detail an attacker can use')
   if (fix.inAttack) reasons.push('it is used in your simulated attack')

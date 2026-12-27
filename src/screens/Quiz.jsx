@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircle2, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react'
-import { findings, quizQuestions } from '../data/mockData.js'
+import { quizQuestions } from '../data/mockData.js'
 import { clickPercent, featuresFor } from '../services/model.js'
 import { useAppState } from '../state/AppState.jsx'
 import { PageHeader } from '../components/ui.jsx'
 
 export default function Quiz() {
-  const { fixedIds, probability, quizScore, setQuizScore } = useAppState()
+  const { findings, fixedIds, probability, quizScore, setQuizScore } = useAppState()
   const navigate = useNavigate()
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState(null)

@@ -1024,3 +1024,8 @@ p {
 .metric-table th, .metric-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
 .metric-table th { color: var(--muted); font-weight: 600; }
 .quiz-choices .btn { height: 48px; margin: 0; }
+
+/* ---------- check yourself ---------- */
+
+.self-options { display: flex; gap: 8px; }
+.self-options .chip { flex: 1; min-height: 44px; padding: 0; text-align: center; justify-content: center; }

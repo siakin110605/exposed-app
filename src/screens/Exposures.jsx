@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
-import { findings, sources } from '../data/mockData.js'
+import { sources } from '../data/mockData.js'
 import { useAppState } from '../state/AppState.jsx'
 import { PageHeader, SeverityPill, SourceIcon } from '../components/ui.jsx'
 
 const filters = ['All', 'High', 'Medium', 'Low', 'Fixed']
 
 export default function Exposures() {
-  const { fixedIds } = useAppState()
+  const { findings, isSelf, fixedIds } = useAppState()
   const [filter, setFilter] = useState('All')
 
   const visible = findings.filter((f) => {
@@ -20,7 +20,7 @@ export default function Exposures() {
 
   return (
     <>
-      <PageHeader title="Exposures" subtitle={`${findings.length - fixedIds.length} open across ${sources.length} sources`} />
+      <PageHeader title="Exposures" subtitle={`${findings.length - fixedIds.length} open ${isSelf ? 'from your answers' : `across ${sources.length} sources`}`} />
 
       <div className="chips" style={{ margin: '16px 0' }}>
         {filters.map((f) => (
@@ -47,7 +47,7 @@ export default function Exposures() {
             <div className="grow">
               <h3 style={fixed ? { textDecoration: 'line-through', color: 'var(--muted)' } : undefined}>{f.title}</h3>
               <div className="meta">
-                {sources.find((s) => s.id === f.source).label} · {fixed ? 'removed' : `+${f.weight} pts`}
+                {isSelf ? f.category : sources.find((s) => s.id === f.source).label} · {fixed ? 'removed' : `+${f.weight} pts`}
               </div>
             </div>
             <SeverityPill severity={status} />

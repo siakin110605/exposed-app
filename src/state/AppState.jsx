@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { attackEmail, demoProfile, findings } from '../data/mockData.js'
+import { attackEmail as demoAttack, demoProfile, findings as demoFindings } from '../data/mockData.js'
+import { buildAttack, buildFindings } from '../data/selfCheck.js'
 import { phishabilityScore } from '../services/riskModel.js'
 import { clickPercent, featuresFor, predictClick } from '../services/model.js'
 
@@ -10,6 +11,8 @@ const initialState = {
   onboarded: false,
   scanned: false,
   profile: demoProfile,
+  answers: null, // answers of "Check yourself", null while the demo profile is shown
+  selfName: '',
   fixedIds: [],
   dismissedIds: [],
   feedback: {},
@@ -34,9 +37,12 @@ function loadState() {
 
 const AppStateContext = createContext(null)
 
-export const attackFindingIds = [
-  ...new Set(attackEmail.paragraphs.flat().filter((p) => p.finding).map((p) => p.finding)),
+const findingsIn = (email) => [
+  ...new Set(email.paragraphs.flat().filter((p) => p.finding).map((p) => p.finding)),
 ]
+
+// progress belongs to one profile, so it starts again when the profile changes
+const freshProgress = { fixedIds: [], dismissedIds: [], feedback: {} }
 
 export function AppStateProvider({ children }) {
   const [state, setState] = useState(loadState)
@@ -57,12 +63,19 @@ export function AppStateProvider({ children }) {
   }, [toast])
 
   const value = useMemo(() => {
+    const isSelf = state.answers != null
+    const findings = isSelf ? buildFindings(state.answers) : demoFindings
+    const attackEmail = isSelf ? buildAttack(state.answers, state.selfName) : demoAttack
     const score = phishabilityScore(findings, state.fixedIds)
     const features = featuresFor(findings, state.fixedIds, state.quizScore)
     const update = (patch) => setState((s) => ({ ...s, ...patch }))
 
     return {
       ...state,
+      isSelf,
+      findings,
+      attackEmail,
+      attackFindingIds: findingsIn(attackEmail),
       score,
       features,
       prediction: predictClick(features),
@@ -72,7 +85,8 @@ export function AppStateProvider({ children }) {
       toast,
       showToast: setToast,
       completeOnboarding: () => update({ onboarded: true }),
-      saveProfile: (profile) => update({ profile }),
+      startDemo: (profile) => update({ profile, ...(isSelf ? { answers: null, ...freshProgress } : {}) }),
+      startSelfCheck: (answers, selfName) => update({ answers, selfName, scanned: true, ...freshProgress }),
       finishScan: () => update({ scanned: true }),
       toggleFixed: (id) =>
         setState((s) => ({

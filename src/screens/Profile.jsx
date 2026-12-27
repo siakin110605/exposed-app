@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Brain, ChevronRight, GraduationCap, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { Brain, ChevronRight, GraduationCap, Pencil, RefreshCw, Trash2, UserCheck } from 'lucide-react'
 import { useAppState } from '../state/AppState.jsx'
 import { BottomSheet, PageHeader, Toggle } from '../components/ui.jsx'
 
 const rescanOptions = ['Daily', 'Weekly', 'Monthly']
 
 export default function Profile() {
-  const { profile, settings, updateSettings, resetDemo, showToast } = useAppState()
+  const { profile, isSelf, selfName, settings, updateSettings, resetDemo, showToast } = useAppState()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const navigate = useNavigate()
 
-  const initials = profile.name
+  const name = isSelf ? selfName || 'You' : profile.name
+  const initials = name
     .split(' ')
     .map((n) => n[0])
     .join('')
@@ -29,14 +30,16 @@ export default function Profile() {
       <div className="card row" style={{ marginTop: 14 }}>
         <div className="avatar">{initials}</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h3>{profile.name}</h3>
-          <div className="small muted">{profile.email}</div>
+          <h3>{name}</h3>
+          <div className="small muted">{isSelf ? 'Result from your own answers' : `${profile.email} (demo)`}</div>
         </div>
-        <Link to="/setup" className="icon-btn" aria-label="Edit details">
+        <Link to={isSelf ? '/self-check' : '/setup'} className="icon-btn" aria-label={isSelf ? 'Change my answers' : 'Edit details'}>
           <Pencil size={16} />
         </Link>
       </div>
 
+      {/* accounts and monitoring belong to the simulated scan */}
+      {!isSelf && <>
       <h2>Monitored accounts</h2>
       <div className="card" style={{ padding: '4px 16px' }}>
         {[
@@ -90,7 +93,14 @@ export default function Profile() {
         </div>
       </div>
 
+      </>}
+
       <h2>More</h2>
+      <Link to="/self-check" className="list-item">
+        <UserCheck size={20} color="var(--accent)" />
+        <span className="grow">{isSelf ? 'Change my answers' : 'Check yourself'}</span>
+        <ChevronRight size={16} />
+      </Link>
       <Link to="/model" className="list-item">
         <Brain size={20} color="var(--accent)" />
         <span className="grow">How the prediction works</span>
@@ -101,9 +111,9 @@ export default function Profile() {
         <span className="grow">Real or phishing? quiz</span>
         <ChevronRight size={16} />
       </Link>
-      <button className="list-item" onClick={() => navigate('/scan')}>
+      <button className="list-item" onClick={() => navigate(isSelf ? '/setup' : '/scan')}>
         <RefreshCw size={20} color="var(--accent)" />
-        <span className="grow">Run a new scan now</span>
+        <span className="grow">{isSelf ? 'Switch to the demo profile' : 'Run a new scan now'}</span>
         <ChevronRight size={16} />
       </button>
       <button className="list-item" onClick={() => setConfirmDelete(true)}>

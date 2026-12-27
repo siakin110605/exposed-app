@@ -1,14 +1,13 @@
 import { Link } from 'react-router-dom'
 import { CheckCircle2, Clock, Crosshair, PartyPopper, Sparkles, Star, ThumbsDown, ThumbsUp, TrendingDown } from 'lucide-react'
-import { findings } from '../data/mockData.js'
 import { phishabilityScore, riskLevel } from '../services/riskModel.js'
 import { explainRecommendation, rankFixes } from '../services/model.js'
-import { attackFindingIds, useAppState } from '../state/AppState.jsx'
+import { useAppState } from '../state/AppState.jsx'
 import { PageHeader, SeverityPill } from '../components/ui.jsx'
 
 export default function FixPlan() {
   const {
-    fixedIds, dismissedIds, feedback, score, probability, quizScore, clickChanceWith,
+    findings, attackFindingIds, isSelf, fixedIds, dismissedIds, feedback, score, probability, quizScore, clickChanceWith,
     toggleFixed, dismissFix, restoreDismissed, setFeedback, showToast,
   } = useAppState()
 
@@ -46,7 +45,7 @@ export default function FixPlan() {
             </span>
           </div>
           <div className="bar" style={{ marginTop: 8 }}>
-            <span style={{ width: `${(done.length / findings.length) * 100}%`, background: 'var(--accent)' }} />
+            <span style={{ width: `${(findings.length ? done.length / findings.length : 1) * 100}%`, background: 'var(--accent)' }} />
           </div>
         </div>
       </div>
@@ -54,8 +53,8 @@ export default function FixPlan() {
       {plan.length === 0 && dismissedIds.length === 0 && (
         <div className="card" style={{ textAlign: 'center' }}>
           <PartyPopper size={36} color="var(--accent)" />
-          <h3 style={{ marginTop: 10 }}>Everything is fixed</h3>
-          <p className="small muted">We keep monitoring and will tell you if something new shows up.</p>
+          <h3 style={{ marginTop: 10 }}>{findings.length ? 'Everything is fixed' : 'Nothing to fix'}</h3>
+          <p className="small muted">{isSelf ? 'Check yourself again when you post something new or change jobs.' : 'We keep monitoring and will tell you if something new shows up.'}</p>
         </div>
       )}
 

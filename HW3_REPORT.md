@@ -7,7 +7,7 @@
 | **Assignment** | HW3, synthetic data, model training and connection to the app |
 | **Date** | December 2026 |
 
-In V1 and V2 the click prediction and the fix ranking were hand written formulas. In V3 both are replaced by trained models: a decision tree that predicts the chance of clicking a phishing email written for you, and a k-nearest-neighbors recommender that ranks the fixes. Both are trained on 5,000 synthetic people written by a language model and completed in Python, and both run inside the app. V3 also adds the "Real or phishing?" quiz that was planned after the HW2 interviews, and its result is an input of the model.
+In V1 and V2 the click prediction and the fix ranking were hand written formulas. In V3 both are replaced by trained models: a decision tree that predicts the chance of clicking a phishing email written for you, and a k-nearest-neighbors recommender that ranks the fixes. Both are trained on 5,000 synthetic people written by a language model and completed in Python, and both run inside the app. V3 also adds two features that feed the models: "Check yourself", where anyone gets a prediction and a fix plan from their own answers, and the "Real or phishing?" quiz that was planned after the HW2 interviews.
 
 Live demo (V3): https://exposed-app.vercel.app
 
@@ -17,8 +17,8 @@ Live demo (V3): https://exposed-app.vercel.app
 |---|---|---|
 | 1. Generate synthetic data | [`ml/llm_personas.py`](ml/llm_personas.py), [`ml/generate_data.py`](ml/generate_data.py), [`ml/data/`](ml/data/) | 5,000 people written by an LLM from diverse seeds, then cleaned, checked and given a quiz result, a click outcome and fix ratings in Python |
 | 2. Train the model | [`ml/train.py`](ml/train.py), [`src/model/metrics.json`](src/model/metrics.json) | Decision tree (CART, Gini) for the click, k-NN for the fixes, both evaluated on 1,000 unseen people |
-| 3. Connect the model to the app | [`src/services/model.js`](src/services/model.js), [`src/screens/Quiz.jsx`](src/screens/Quiz.jsx) | The app runs both models on the user's findings and quiz result. New features: the quiz, the prediction path, the test results screen |
-| 4. Test and fix | [Section 4](#4-testing-what-was-found-and-fixed), [Known issues](README.md#known-issues-and-limitations) | Data, models and every screen tested; 13 issues fixed, 8 limitations documented |
+| 3. Connect the model to the app | [`src/services/model.js`](src/services/model.js), [`src/screens/SelfCheck.jsx`](src/screens/SelfCheck.jsx), [`src/screens/Quiz.jsx`](src/screens/Quiz.jsx) | The app runs both models on the user's findings and quiz result. New features: Check yourself, the quiz, the prediction path, the test results screen |
+| 4. Test and fix | [Section 4](#4-testing-what-was-found-and-fixed), [Known issues](README.md#known-issues-and-limitations) | Data, models and every screen tested; 15 issues fixed, 9 limitations documented |
 | 5. Push the final version | This repository, live demo | |
 
 ## 1. Synthetic data
@@ -152,6 +152,7 @@ Small K follows a few people too closely, large K drifts towards the crowd, as t
 
 | Screen | What the models do there |
 |---|---|
+| **Check yourself** (new) | 8 questions, one per exposure the models know. The answers become the input of both models, so every screen below shows the person's own result |
 | **Home** | The click chance comes from the tree (54% for the demo profile before the quiz) and shows how many similar people it is based on. Tapping it shows the questions the tree asked. "Fix the top 3" shows the click chance after those fixes (54% → 9%) |
 | **Real or phishing? quiz** (new) | Four emails to judge. The result is stored and becomes the awareness input of both models. For the demo profile, 0 or 1 right gives 78%, 2 right 54%, 3 or 4 right 44% |
 | **Fix plan** | Ranked by `k-NN stars + (drop in click chance) / 10`. Each card shows the predicted rating, the click chance after the fix and the reason it is ranked there. Marking a fix as done recalculates everything |
@@ -160,11 +161,21 @@ Small K follows a few people too closely, large K drifts towards the crowd, as t
 
 ![Quiz and prediction](docs/hw3/quiz-and-prediction.png)
 
-Why the quiz is the "additional feature" the connection needed: a scan can only see what is public, but whether a person falls for phishing also depends on whether they can spot it. Without the quiz, the model would have to assume the same awareness for everyone. With it, two people with the same exposures get different predictions and different fix plans.
+### Check yourself: the models on any person
+
+The demo scan always returns the same profile, so on its own it shows the models working for one person only. Check yourself asks the 8 things a scan would look up (for example "Can a stranger see where you work?", with a hint on how to check). From the answers the app builds the person's own findings, score, prediction, tree path, fix plan and simulated attack. For example, someone with 1 leaked password in use, a public employer, a public phone number and a named manager gets 26%, and 2% after the top 3 fixes. Answering like the demo profile gives the same 54%, and answering No to everything gives 2%.
+
+It never asks for the details themselves, only whether they are public, and the answers stay on the device. That is why the attack email shows placeholders such as "[your employer]". The result screen says that this is an estimate from synthetic people and not a measurement.
+
+![Check yourself](docs/hw3/check-yourself.png)
+
+### The quiz
+
+Why the quiz was needed too: a scan can only see what is public, but whether a person falls for phishing also depends on whether they can spot it. Without the quiz, the model would have to assume the same awareness for everyone. With it, two people with the same exposures get different predictions and different fix plans.
 
 ## 4. Testing: what was found and fixed
 
-The data was checked with the quality report, the models on unseen people, and the app screen by screen: all 8 fixes were marked as done one by one, the quiz was played and retaken, and the prediction was checked for every profile, every single fix and every quiz step (19,712 checks).
+The data was checked with the quality report, the models on unseen people, and the app screen by screen: all 8 fixes were marked as done one by one, the quiz was played and retaken, and the prediction was checked for every profile, every single fix and every quiz step (19,712 checks). Check yourself was tested with all 576 possible sets of answers, each with every quiz result.
 
 | # | Issue found | Fix |
 |---|---|---|
@@ -181,6 +192,8 @@ The data was checked with the quality report, the models on unseen people, and t
 | 11 | When the quiz was not taken, the "average result used" note was repeated on every quiz question in the path | Shown once |
 | 12 | Retaking the quiz said "average quiz result assumed" for the previous chance, which was wrong | Shows the previous result instead |
 | 13 | In the quiz, the chosen answer looked greyed out and the two buttons had different heights | Same height, chosen answer highlighted |
+| 14 | The app always showed the same demo person, so nobody could see the models work for themselves | Added Check yourself. All screens now read the active profile instead of the demo data |
+| 15 | For a few rare profiles none of the 80 neighbors had needed a fix, and the app still said "people with a profile like yours rated it 3.0" (11 of 12,480 cases) | The fix now gets its average rating, and the text says so |
 
 Saved data from V2 used the old format, so the storage key was changed and old data is cleared on first load.
 
