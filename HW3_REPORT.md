@@ -144,11 +144,13 @@ K was chosen on a validation split of the training people:
 |---|---|---|---|---|---|---|
 | Average error (stars) | 0.565 | 0.556 | 0.553 | 0.549 | **0.545** | 0.552 |
 
-Small K follows a few people too closely, large K drifts towards the crowd, as the tutorial describes. A fairly large K wins here because part of every rating is the person's own view, which neighbors cannot share. On the test people, K = 80 predicts ratings with an average error of **0.56 stars**, against **0.62** when each fix gets its overall average rating, a 10% improvement.
+Small K follows a few people too closely, large K drifts towards the crowd, as the tutorial describes. A fairly large K wins here because part of every rating is the person's own view, which neighbors cannot share. On the test people, K = 80 predicts ratings with an average error of **0.555 stars**, against **0.618** when each fix gets its overall average rating. The app ships 1,500 of the 4,000 training people to stay light, and with those the error is **0.564 stars**, a 9% improvement over the average.
 
 ## 3. Connecting the models to the app
 
 `ml/train.py` exports the tree (every node and leaf count), the k-NN neighbors (1,500 training people) and all metrics to `src/model/*.json`. `src/services/model.js` runs them in the browser, so the live demo still needs no server.
+
+**Are the predictions in the app correct?** The tree in the app was compared with the scikit-learn tree on all 3,840 possible inputs (every combination of exposures, breaches and quiz results): the predictions are the same. The k-NN in the app was run on the 1,000 test people and gives the 0.564 stars reported above.
 
 | Screen | What the models do there |
 |---|---|
@@ -180,7 +182,7 @@ The data was checked with the quality report, the models on unseen people, and t
 | # | Issue found | Fix |
 |---|---|---|
 | 1 | Marking a fix as done could **raise** the click chance, because the first tree had learned a small accidental pattern | Monotonic constraints in the tree. All 19,712 checks pass: no fix raises the risk |
-| 2 | The LLM gave almost the same rating to a fix whatever else was public (for example 2 stars for hiding the employer from nearly everyone), so k-NN was no better than the average (0.408 against 0.411 stars). A second LLM pass with instructions about combinations rated almost everything 4 or 5 | The rating is now the LLM's rating plus a fixed combination value in Python. k-NN now beats the average by 10% |
+| 2 | The LLM gave almost the same rating to a fix whatever else was public (for example 2 stars for hiding the employer from nearly everyone), so k-NN was no better than the average (0.408 against 0.411 stars). A second LLM pass with instructions about combinations rated almost everything 4 or 5 | The rating is now the LLM's rating plus a fixed combination value in Python. k-NN in the app now beats the average by 9% |
 | 3 | The first test batch had seeds like a 45 year old "retired" person, because occupation and age were drawn separately | Occupation is now drawn to fit the age (retired only from 55, students mostly under 45) |
 | 4 | The LLM people share more than the first estimate, so the click rate came out at 27% | The starting point of the click model was lowered (−2.4 to −3.0), back to about 1 in 5 |
 | 5 | In V2 the click chance was a curve of the score, so it could not reflect which details are public together | Replaced by the tree. The "Score and click chance" sheet was rewritten to explain the difference and show the tree path |
@@ -216,5 +218,5 @@ npm run dev                     # the app with the new models
 Decision tree: depth 4, 12 leaves
   test AUC 0.842 (ceiling with the hidden traits: 0.891), accuracy 0.836 (always guessing 'no click': 0.799)
   for comparison, logistic regression AUC 0.889
-k-NN: K = 80, test MAE 0.555 stars (fix average only: 0.618)
+k-NN: K = 80, test MAE 0.555 stars (fix average only: 0.618), in the app with 1500 neighbors 0.564
 ```

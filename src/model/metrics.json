@@ -107,6 +107,7 @@
       "160": 0.552
     },
     "testMae": 0.555,
+    "appMae": 0.564,
     "baselineMae": 0.618,
     "neighborsShipped": 1500
   }

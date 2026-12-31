@@ -110,7 +110,7 @@ The click is then a random draw with that probability. Click rate: 20.1%. The ef
 
 **Fix ratings.** The final star rating is the LLM's rating (the person's own view) plus a fixed combination value, plus small noise (sd 0.4), rounded and kept between 1 and 5. The combination value is how much the fix is worth given the person's other public details, for example +1.2 for removing the manager's name when the employer is also public (CEO fraud), +0.8 for hiding a phone number when the employer is public (a fake call from IT), +0.3 per extra breach for changing leaked passwords. All values are in `COMBINATION_VALUE` in `generate_data.py`.
 
-Why this was needed: the LLM's own ratings were almost the same for everyone (for example "hide your employer" got 2 stars from nearly every person, whatever else was public), so the recommender had nothing to learn: k-NN was 0.408 stars off against 0.411 for the plain average. A second LLM pass, with instructions to think about combinations, made it worse: almost every fix got 4 or 5 stars. With the combination values the recommender beats the average by 10% (below).
+Why this was needed: the LLM's own ratings were almost the same for everyone (for example "hide your employer" got 2 stars from nearly every person, whatever else was public), so the recommender had nothing to learn: k-NN was 0.408 stars off against 0.411 for the plain average. A second LLM pass, with instructions to think about combinations, made it worse: almost every fix got 4 or 5 stars. With the combination values the recommender beats the average (below).
 
 ## Step 2: the models
 
@@ -165,9 +165,9 @@ K was chosen on a validation split of the training users:
 |---|---|---|---|---|---|---|
 | Average error (stars) | 0.565 | 0.556 | 0.553 | 0.549 | **0.545** | 0.552 |
 
-A large K works best here because part of each rating comes from the person's hidden traits and own view, which the neighbors cannot share; averaging over more neighbors removes that noise, until K = 160 starts mixing in people who are too different. On the test users the predicted rating is off by **0.555 stars** on average, against **0.618 stars** when every fix simply gets its average rating, a 10% improvement.
+A large K works best here because part of each rating comes from the person's hidden traits and own view, which the neighbors cannot share; averaging over more neighbors removes that noise, until K = 160 starts mixing in people who are too different. On the test users the predicted rating is off by **0.555 stars** on average, against **0.618 stars** when every fix simply gets its average rating.
 
-The app ships a random sample of 1,500 training users as neighbors, to keep the download small.
+The app ships a random sample of 1,500 training users as neighbors, to keep the download small. With those the error is **0.564 stars**, a 9% improvement over the average rating. This is the number shown in the app.
 
 ## Step 3: how the app uses the models
 

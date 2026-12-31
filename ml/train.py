@@ -192,6 +192,7 @@ def main() -> None:
 
     # neighbors shipped with the app: a random sample of training users keeps the file small
     sample = train_users.sample(n=1500, random_state=SEED)
+    app_mae = evaluate_knn(sample, test_users, rating_cols, best_k)  # the error the app really has
     knn_export = {
         "k": best_k,
         "features": FEATURES,
@@ -237,6 +238,7 @@ def main() -> None:
             "k": best_k,
             "maeByK": {str(k): round(v, 3) for k, v in k_results.items()},
             "testMae": round(knn_mae, 3),
+            "appMae": round(app_mae, 3),
             "baselineMae": round(baseline_mae, 3),
             "neighborsShipped": len(sample),
         },
@@ -254,7 +256,8 @@ def main() -> None:
     print(f"  test AUC {metrics['tree']['testAuc']} (ceiling with the hidden traits: {metrics['tree']['bestPossibleAuc']}), accuracy {metrics['tree']['testAccuracy']} "
           f"(always guessing 'no click': {metrics['tree']['baselineAccuracy']})")
     print(f"  for comparison, logistic regression AUC {metrics['tree']['logisticRegressionAuc']}")
-    print(f"k-NN: K = {best_k}, test MAE {knn_mae:.3f} stars (fix average only: {baseline_mae:.3f})")
+    print(f"k-NN: K = {best_k}, test MAE {knn_mae:.3f} stars (fix average only: {baseline_mae:.3f}), "
+          f"in the app with {len(sample)} neighbors {app_mae:.3f}")
 
 
 if __name__ == "__main__":

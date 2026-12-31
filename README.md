@@ -6,6 +6,15 @@
 
 Works in any browser, no installation needed. On a phone it opens full screen like a native app.
 
+**Try it in 2 minutes**
+
+1. Go through the welcome slides, choose **Check yourself** and answer the 8 questions.
+2. On Home, tap the **predicted click chance** to see the questions the decision tree asked about you.
+3. Take the **Real or phishing?** quiz and see if your prediction changes.
+4. Open **Fix plan**, mark the first fix as done and watch the score and the prediction update.
+
+To see a profile with many exposures, go to **Profile** and switch to the demo profile. For HW3, the [V3 report](HW3_REPORT.md#where-each-step-is-done) shows where each step of the assignment is done.
+
 **See yourself the way an attacker does.**
 
 Exposed is a mobile app that scans the public information about you, predicts how likely you are to fall for a phishing message written specifically for you, and gives you a ranked plan to reduce that risk.
@@ -107,7 +116,7 @@ Both models are trained in Python on 5,000 synthetic users and exported to JSON,
 | Accuracy | 84% (80% by always predicting "no click") |
 | Calibration | predicted 5 / 23 / 39 / 64%, actually clicked 4 / 16 / 39 / 66% |
 
-**Recommender: k-nearest neighbors.** Finds the K = 80 synthetic users whose profile is closest to yours and predicts the rating of each fix as a match-weighted average of their stars, as in the course tutorial. Average error 0.56 stars, against 0.62 for the average rating of each fix. The fix plan combines it with the tree: `stars + (drop in click chance) / 10`.
+**Recommender: k-nearest neighbors.** Finds the K = 80 synthetic users whose profile is closest to yours and predicts the rating of each fix as a match-weighted average of their stars, as in the course tutorial. Average error in the app 0.56 stars, against 0.62 for the average rating of each fix (9% better). The fix plan combines it with the tree: `stars + (drop in click chance) / 10`.
 
 **Score and forecast.** The Phishability Score is a weighted count of what is public (`src/services/riskModel.js`), and the forecast projects it for the next 3 months with a likely range. These are rule based, not trained.
 

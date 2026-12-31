@@ -42,7 +42,7 @@ export default function ModelInfo() {
   const { prediction, quizScore } = useAppState()
   const t = metrics.tree
   const k = metrics.knn
-  const knnGain = Math.round((1 - k.testMae / k.baselineMae) * 100)
+  const knnGain = Math.round((1 - k.appMae / k.baselineMae) * 100)
   const total = findings.reduce((sum, f) => sum + f.weight, 0)
   const breachPoints = findings.filter((f) => f.source === 'breaches').reduce((sum, f) => sum + f.weight, 0)
 
@@ -152,7 +152,7 @@ export default function ModelInfo() {
         <h3>Fix plan: k-nearest neighbors</h3>
         <p className="small muted" style={{ margin: '6px 0 0' }}>
           K = {k.k}, chosen on a validation set. On test users it predicts the star rating of a fix with an average error
-          of <strong style={{ color: 'var(--text)' }}>{k.testMae.toFixed(2)} stars</strong>, against{' '}
+          of <strong style={{ color: 'var(--text)' }}>{k.appMae.toFixed(2)} stars</strong>, against{' '}
           {k.baselineMae.toFixed(2)} when every fix just gets its average rating: {knnGain}% better, because it listens to
           people like you.
         </p>
